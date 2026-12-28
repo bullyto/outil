@@ -13,7 +13,7 @@
   - choix retenu : pas de bouton "Voir le site" car Android/Chrome inverse les actions quand il y a 2 boutons sur certains téléphones
 */
 
-const CACHE_NAME = "adn66-push-v15-history-phrases-desabo";
+const CACHE_NAME = "adn66-push-v16-queue-r2";
 const WORKER_BASE_URL = "https://adn66-push.apero-nuit-du-66.workers.dev";
 
 const DEFAULT_ICON = "https://bullyto.github.io/outil/apps/PUSH/icons/icon-adn66-192.png";
@@ -28,7 +28,6 @@ const STATIC_ASSETS = [
   "./config.js",
   "./app.js",
   "./admin.js",
-  "./images.json",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

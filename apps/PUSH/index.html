@@ -205,12 +205,15 @@ label{display:grid;gap:8px;color:var(--soft);font-size:13px;font-weight:1000}inp
           <input id="imageUrl" type="hidden" value="">
           <div id="imagePreviewBox" class="image-preview" hidden>
             <img id="imagePreview" alt="Aperçu image notification">
-            <div><strong>Image sélectionnée</strong><p id="imageGalleryStatus" class="mini-status">—</p></div>
+            <div><strong>Image sélectionnée</strong></div>
           </div>
+          <p id="imageGalleryStatus" class="mini-status" role="status">—</p>
           <div class="actions">
             <button class="primary-btn" type="submit">Envoyer maintenant</button>
             <button id="refreshImageGallery" class="secondary-btn" type="button">Recharger images</button>
           </div>
+          <progress id="dispatchProgress" max="1" value="0" style="width:100%" hidden></progress>
+          <p id="dispatchStatus" class="mini-status" role="status" aria-live="polite">Aucune diffusion suivie.</p>
         </form>
       </article>
     </section>
@@ -309,7 +312,7 @@ label{display:grid;gap:8px;color:var(--soft);font-size:13px;font-weight:1000}inp
 
 <script src="./config.js"></script>
 <script type="module" src="./app.js?v=adn66-refonte-20260608"></script>
-<script type="module" src="./admin.js?v=adn66-refonte-20260608"></script>
+<script type="module" src="./admin.js?v=adn66-queue-r2-20261228"></script>
 <script src="./admin-gate.js?v=adn66-refonte-20260608"></script>
 </body>
 </html>

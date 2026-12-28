@@ -7,83 +7,8 @@ const cfg = window.ADN_PUSH_CONFIG || {};
 
 const ADMIN_KEY_STORAGE = "adn66_admin_key";
 const DEFAULT_ADMIN_KEY = "0000";
-// Galerie images robuste :
-// 1) on lit /apps/PUSH/images.json (aucun 403, aucune API GitHub) ;
-// 2) si images.json manque, on essaye l’API GitHub ;
-// 3) si l’API GitHub répond 403, on garde une liste interne de secours.
-const IMAGE_LIST_URL = "./images.json";
-const IMAGE_API = "https://api.github.com/repos/bullyto/outil/contents/apps/PUSH/images";
-const IMAGE_BASE = "https://bullyto.github.io/outil/apps/PUSH/images/";
-const IMAGE_EXT = /\.(png|jpe?g|webp|gif)$/i;
-const FALLBACK_IMAGE_NAMES = [
-  "APERO DE NUIT - ABSOLUT 2.jpg",
-  "APERO DE NUIT - ABSOLUT 9.jpeg",
-  "APERO DE NUIT - ANISER 1.jpg",
-  "APERO DE NUIT - ANISER 2.jpg",
-  "APERO DE NUIT - BERLINGO 1.jpeg",
-  "APERO DE NUIT - BERLINGO 2.jpeg",
-  "APERO DE NUIT - BERLINGO 3.jpeg",
-  "APERO DE NUIT - BERLINGO 4.jpeg",
-  "APERO DE NUIT - BERLINGO 5.jpeg",
-  "APERO DE NUIT - BERLINGO 6.jpeg",
-  "APERO DE NUIT - BERLINGO 7.jpeg",
-  "APERO DE NUIT - BERLINGO 8.jpeg",
-  "APERO DE NUIT - CENTRE VILLE 1.jpeg",
-  "APERO DE NUIT - CENTRE VILLE 2.jpeg",
-  "APERO DE NUIT - CENTRE VILLE 3.jpeg",
-  "APERO DE NUIT - CENTRE VILLE 4.jpeg",
-  "APERO DE NUIT - CENTRE VILLE 6.jpeg",
-  "APERO DE NUIT - Captain Morgan 1.jpeg",
-  "APERO DE NUIT - Captain Morgan 11.jpeg",
-  "APERO DE NUIT - Captain Morgan 14.jpeg",
-  "APERO DE NUIT - Captain Morgan 16.jpg",
-  "APERO DE NUIT - Captain Morgan 2.jpeg",
-  "APERO DE NUIT - Captain Morgan 4.jpeg",
-  "APERO DE NUIT - Captain Morgan 7.jpeg",
-  "APERO DE NUIT - GET27 3.jpg",
-  "APERO DE NUIT - GET27 4.jpg",
-  "APERO DE NUIT - JACK DANIELS MIEL 6.jpeg",
-  "APERO DE NUIT - JACK DANIELS MIEL 7.jpeg",
-  "APERO DE NUIT - Jagermeister 2.jpeg",
-  "APERO DE NUIT - LIVRAISON ALCOOL DOMICILE 150.jpeg",
-  "APERO DE NUIT - LIVRAISON ALCOOL DOMICILE 61.jpeg",
-  "APERO DE NUIT - LIVRAISON ALCOOL DOMICILE 65.jpeg",
-  "APERO DE NUIT - PARC 10.jpeg",
-  "APERO DE NUIT - PARC 11.jpeg",
-  "APERO DE NUIT - PARC 12.jpeg",
-  "APERO DE NUIT - PARC 13.jpeg",
-  "APERO DE NUIT - PARC 16.jpg",
-  "APERO DE NUIT - PARC 17.jpg",
-  "APERO DE NUIT - PARC 18.jpg",
-  "APERO DE NUIT - PARC 19.jpg",
-  "APERO DE NUIT - PARC 20.jpg",
-  "APERO DE NUIT - PARC 21.jpg",
-  "APERO DE NUIT - PARC 5.jpeg",
-  "APERO DE NUIT - PARC 6.jpeg",
-  "APERO DE NUIT - PARC 8.jpeg",
-  "APERO DE NUIT - PARC 9.jpeg",
-  "APERO DE NUIT - PLAGE 10.jpeg",
-  "APERO DE NUIT - PLAGE 11.jpeg",
-  "APERO DE NUIT - PLAGE 12.jpeg",
-  "APERO DE NUIT - PLAGE 2.jpeg",
-  "APERO DE NUIT - PLAGE 3.jpeg",
-  "APERO DE NUIT - PLAGE 5.jpeg",
-  "APERO DE NUIT - PLAGE 6.jpeg",
-  "APERO DE NUIT - PLAGE 8.jpeg",
-  "APERO DE NUIT - PLAGE 9.jpeg",
-  "APERO DE NUIT - Parc 6(1).jpeg",
-  "APERO DE NUIT - Parc 7(1).jpeg",
-  "APERO DE NUIT - Parc 8(1).jpeg",
-  "APERO DE NUIT - Parc 9(1).jpeg",
-  "APERO DE NUIT - TEQUILA.jpg",
-  "APERO DE NUIT - ciroc 1.jpg",
-  "APERO DE NUIT - ciroc 11.jpeg",
-  "APERO DE NUIT - ciroc 2.jpeg",
-  "APERO DE NUIT - ciroc 23.jpeg",
-  "APERO DE NUIT - ciroc 50.jpeg",
-  "ouvert-ce-soir.jpg"
-];
-
+// Catalogue unique provenant du bucket R2 partagé avec Facebook.
+const PENDING_DISPATCH_KEY = "adn66_pending_dispatch_v1";
 const $ = (id) => document.getElementById(id);
 
 const adminStatus = $("adminStatus");
@@ -270,10 +195,6 @@ async function loadHistory({ silent = false } = {}) {
   }
 }
 
-function buildGithubPagesImageUrl(fileName) {
-  return IMAGE_BASE + encodeURIComponent(String(fileName || "")).replace(/%20/g, "%20");
-}
-
 function renderImageOptions() {
   if (!imageSelect) return;
 
@@ -295,85 +216,21 @@ function renderImageOptions() {
 }
 
 async function loadImages(force = false) {
-  if (!imageSelect || (!force && imageCatalog.length)) return;
-
-  setMiniStatus(imageStatus, "Chargement images…", "warn");
-
+  if (!imageSelect || (!force && imageCatalog.length) || !isWorkerReady()) return;
+  setMiniStatus(imageStatus, "Chargement de la bibliothèque R2…", "warn");
   try {
-    let imageNames = [];
-    let source = "images.json";
-
-    // Méthode principale : fichier local images.json.
-    // GitHub Pages sert ce fichier comme un simple fichier statique, donc pas de limite API et pas de 403.
-    try {
-      const listRes = await fetch(IMAGE_LIST_URL + "?v=" + Date.now(), {
-        cache: "no-store",
-        headers: { "Accept": "application/json" }
-      });
-
-      if (listRes.ok) {
-        const data = await listRes.json();
-        imageNames = Array.isArray(data)
-          ? data
-          : (Array.isArray(data.images) ? data.images : []);
-      }
-    } catch (error) {
-      imageNames = [];
-    }
-
-    // Secours : ancienne méthode rollback via API GitHub.
-    if (!imageNames.length) {
-      try {
-        source = "GitHub API";
-        const res = await fetch(IMAGE_API, {
-          cache: "no-store",
-          headers: { "Accept": "application/vnd.github+json" }
-        });
-
-        if (res.ok) {
-          const files = await res.json();
-          imageNames = (Array.isArray(files) ? files : [])
-            .filter(file => file && file.type === "file" && IMAGE_EXT.test(file.name || ""))
-            .map(file => file.name);
-        }
-      } catch (error) {
-        imageNames = [];
-      }
-    }
-
-    // Dernier secours : liste intégrée dans admin.js.
-    if (!imageNames.length) {
-      source = "liste intégrée";
-      imageNames = FALLBACK_IMAGE_NAMES;
-    }
-
-    imageCatalog = imageNames
-      .map(name => String(name || "").trim())
-      .filter(name => IMAGE_EXT.test(name))
-      .map(name => ({
-        name,
-        url: buildGithubPagesImageUrl(name)
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name, "fr", { sensitivity: "base" }));
-
+    const response = await fetch(`${cfg.WORKER_BASE_URL}/admin/push/images`, {
+      cache:"no-store", headers:headers(false)
+    });
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    const data=await response.json();
+    if(data.source!=="R2" || !Array.isArray(data.images)) throw new Error("Catalogue R2 non disponible.");
+    imageCatalog=data.images.filter(img=>img && typeof img.name==="string" && typeof img.url==="string" && img.url.startsWith("https://"));
     renderImageOptions();
-
-    setMiniStatus(
-      imageStatus,
-      imageCatalog.length
-        ? `${imageCatalog.length} image(s) disponible(s). Source : ${source}.`
-        : "Aucune image trouvée dans /apps/PUSH/images/.",
-      imageCatalog.length ? "success" : "warn"
-    );
-  } catch (err) {
-    console.error(err);
-    imageCatalog = [];
-    renderImageOptions();
-    setMiniStatus(
-      imageStatus,
-      "Images indisponibles : " + err.message,
-      "error"
-    );
+    setMiniStatus(imageStatus,`${imageCatalog.length} image(s) disponible(s) — Cloudflare R2`,imageCatalog.length?"success":"warn");
+  } catch(error) {
+    // Conserver une galerie déjà chargée en cas de panne momentanée, jamais les anciennes images GitHub.
+    setMiniStatus(imageStatus,"Bibliothèque R2 indisponible : "+error.message,"error");
   }
 }
 
@@ -402,8 +259,57 @@ function cleanUrl(url) {
   return u.toString();
 }
 
+let dispatchPolling = null;
+let sendInFlight = false;
+let dispatchBusy = false;
+let pendingRequest = null;
+try { pendingRequest=JSON.parse(sessionStorage.getItem(PENDING_DISPATCH_KEY)||"null"); } catch {}
+function setPendingRequest(value) {
+  pendingRequest=value;
+  try { if(value) sessionStorage.setItem(PENDING_DISPATCH_KEY,JSON.stringify(value)); else sessionStorage.removeItem(PENDING_DISPATCH_KEY); } catch {}
+}
+function syncSendButton() {
+  const button=$("sendForm")?.querySelector('button[type="submit"]');
+  if(button) { button.disabled=sendInFlight||dispatchBusy; button.textContent=sendInFlight?"Demande en cours…":dispatchBusy?"Diffusion en cours / sécurité":"Envoyer maintenant"; }
+}
+function renderDispatch(data) {
+  const status=$("dispatchStatus");
+  if(!data || data.status==="none") { dispatchBusy=false; syncSendButton(); return; }
+  const done=["completed","partial","error"].includes(data.status);
+  const remaining=Math.max(0,Number(data.cooldown_until||0)-Date.now());
+  dispatchBusy=!done || (data.active && remaining>0);
+  syncSendButton();
+  if(pendingRequest?.id===data.dispatch_id) setPendingRequest(null);
+  if(!status) return;
+  const total=Number(data.total_count||0);
+  const processed=Number(data.sent_count||0)+Number(data.failed_count||0)+Number(data.uncertain_count||0)+Number(data.skipped_count||0);
+  const progress=$("dispatchProgress");
+  if(progress) { progress.max=Math.max(1,total); progress.value=processed; progress.hidden=false; }
+  const line=`${processed}/${total} traités — Acceptés : ${data.sent_count||0} · Échecs : ${data.failed_count||0} · Incertains : ${data.uncertain_count||0} · Non envoyés : ${data.skipped_count||0}`;
+  if(data.status==="error") setMiniStatus(status,"Diffusion interrompue. "+line,"error");
+  else if(done) setMiniStatus(status,(data.status==="partial"?"Diffusion partielle. ":"Diffusion terminée. ")+line+(remaining>0?` · Nouvelle diffusion possible dans ${Math.ceil(remaining/1000)} s.`:""),data.status==="partial"?"warn":"success");
+  else setMiniStatus(status,"Diffusion en cours — "+line,"warn");
+}
+async function loadDispatchStatus(id="") {
+  if(!isWorkerReady()) return;
+  try {
+    const res=await fetch(`${cfg.WORKER_BASE_URL}/admin/push/dispatch${id?"?id="+encodeURIComponent(id):""}`,{cache:"no-store",headers:headers(false)});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    renderDispatch(await res.json());
+  } catch(error) {
+    setMiniStatus($("dispatchStatus"),"Suivi momentanément indisponible. Ne relancez pas si une diffusion a été acceptée.","warn");
+  }
+}
+function startDispatchPolling() {
+  clearInterval(dispatchPolling);
+  loadDispatchStatus();
+  dispatchPolling=setInterval(()=>loadDispatchStatus(),5000);
+}
+
 async function sendNotification(e) {
   e.preventDefault();
+  if(sendInFlight || dispatchBusy) return;
+  sendInFlight=true; syncSendButton();
   try {
     const target = $("target")?.value || "all";
     const brandKey = $("brandChoice")?.value || "apero";
@@ -433,19 +339,38 @@ async function sendNotification(e) {
       vibrate: [500, 150, 500, 150, 800]
     };
 
-    setStatus("Envoi en cours…", "warn");
+    const signature=JSON.stringify(payload);
+    if(pendingRequest && pendingRequest.signature!==signature) {
+      // Ne pas substituer un autre message tant que l'état de la demande précédente est inconnu.
+      const res=await fetch(`${cfg.WORKER_BASE_URL}/admin/push/dispatch?id=${encodeURIComponent(pendingRequest.id)}`,{cache:"no-store",headers:headers(false)});
+      if(!res.ok) throw new Error("Vérifiez d'abord la diffusion précédente.");
+      const previous=await res.json();
+      if(previous.status!=="none") {renderDispatch(previous); if(dispatchBusy) throw new Error("Une diffusion est déjà en cours.");}
+      else setPendingRequest(null);
+    }
+    const requestId=pendingRequest?.signature===signature ? pendingRequest.id : crypto.randomUUID();
+    setPendingRequest({id:requestId,signature});
+    payload.request_id=requestId;
+    setStatus("Mise en file d’attente…", "warn");
     const res = await fetch(`${cfg.WORKER_BASE_URL}/admin/push/send`, {
       method: "POST",
       headers: headers(true),
       body: JSON.stringify(payload)
     });
-    if (!res.ok) throw new Error(await res.text() || "HTTP " + res.status);
-    const result = await res.json().catch(() => ({}));
-    setStatus(`Notification envoyée. Succès : ${result.sent_count ?? 0} / Échecs : ${result.failed_count ?? 0}.`, "success");
+    const result=await res.json().catch(()=>({}));
+    if(!res.ok) {
+      if([400,401,409].includes(res.status)) setPendingRequest(null);
+      throw new Error(result.error||("HTTP "+res.status));
+    }
+    if(!result.dispatch_id) throw new Error("Worker incompatible : vérifier le déploiement avant de relancer.");
+    setPendingRequest(null);
+    renderDispatch(result);
+    setStatus("Diffusion enregistrée. Consultez le suivi des destinataires.","success");
     await Promise.allSettled([loadStats({ silent: true }), loadHistory({ silent: true })]);
   } catch (err) {
     setStatus("Erreur envoi : " + err.message, "error");
-  }
+    await loadDispatchStatus();
+  } finally { sendInFlight=false; syncSendButton(); }
 }
 
 const DAYS = [
@@ -572,13 +497,14 @@ function init() {
   $("refreshImageGallery")?.addEventListener("click", () => loadImages(true));
   $("logoutAdminBtn")?.addEventListener("click", () => window.adnAdminGateLock?.());
   window.addEventListener("adn66-push-subscription-changed", () => Promise.allSettled([loadStats(), loadHistory({ silent: true })]));
-  window.addEventListener("adn66-admin-unlocked", () => Promise.allSettled([loadStats(), loadSchedule(), loadHistory({ silent: true })]));
+  window.addEventListener("adn66-admin-unlocked", () => { startDispatchPolling(); return Promise.allSettled([loadStats(), loadSchedule(), loadImages(true), loadHistory({ silent: true })]); });
 
   if (!scheduleSlots?.children.length) createSlot({ days:["1","4","6"], time:"19:30" });
   updateScheduleText();
   loadImages(false);
   setTimeout(() => Promise.allSettled([loadStats({ silent: true }), loadSchedule(), loadHistory({ silent: true })]), 250);
   startAutoRefresh();
+  startDispatchPolling();
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
