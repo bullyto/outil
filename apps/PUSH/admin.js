@@ -143,7 +143,9 @@ async function loadStats({ silent = false } = {}) {
     if (!res.ok) throw new Error("HTTP " + res.status);
     const data = await res.json();
 
-    if (statTotal) statTotal.textContent = data.total ?? 0;
+    if (statTotal) statTotal.textContent = data.active_total ?? data.total ?? "—";
+    const metrics={statRegistered:"registered_total",statInactive:"inactive_total",statExpired:"expired_total",statUnsubscribed:"unsubscribed_total",statUnknown:"unknown_inactive_total"};
+    for(const [id,key] of Object.entries(metrics)) if($(id)) $(id).textContent=data[key]??"—";
     if (statApero) statApero.textContent = data.targets?.apero ?? 0;
     if (statCatalan) statCatalan.textContent = data.targets?.catalan ?? 0;
     if (statX) statX.textContent = data.targets?.x ?? 0;
@@ -259,6 +261,152 @@ function cleanUrl(url) {
   return u.toString();
 }
 
+const numberFr=new Intl.NumberFormat("fr-FR");
+const pctFr=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2});
+const nfmt=value=>value==null?"—":numberFr.format(Number(value)||0);
+const pfmt=value=>value==null?"—":pctFr.format(Number(value))+" %";
+function reportDate(value) {
+  if(value==null)return "—";
+  const d=new Date(typeof value==="number"?value:Number(value));
+  if(Number.isNaN(d.getTime()))return "—";
+  return new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",dateStyle:"medium",timeStyle:"short"}).format(d);
+}
+function reportState(data) {
+  return ({completed:"Terminée",partial:"Terminée avec écarts",error:"Interrompue",preparing:"Préparation",queued:"En attente",sending:"En cours"})[data.status]||"État inconnu";
+}
+function reportOrigin(origin) {
+  return String(origin||"").startsWith("scheduled_")?"Programmée":"Manuelle";
+}
+function reportCardHtml(data) {
+  if(!data || data.status==="none")return '<div class="empty-box">Aucune diffusion enregistrée.</div>';
+  const total=Number(data.total_count||0),sent=Number(data.sent_count||0),failed=Number(data.failed_count||0),
+    uncertain=Number(data.uncertain_count||0),skipped=Number(data.skipped_count||0),
+    pending=data.pending_count==null?Math.max(0,total-sent-failed-uncertain-skipped):Number(data.pending_count),
+    expired=data.expired_count==null?null:Number(data.expired_count),other=data.other_failed_count==null?null:Number(data.other_failed_count);
+  const completed=["completed","partial","error"].includes(data.status);
+  const pct=(count)=>count==null||!total?null:Math.round(10000*count/total)/100;
+  const acceptedRate=data.accepted_rate??pct(sent);
+  const rateFailure=data.failure_rate??pct(failed);
+  const metrics=[
+    ["Destinataires",total,null,""],
+    ["Acceptés",sent,acceptedRate,"good"],
+    ["Échecs (total)",failed,rateFailure,"bad"],
+    ["Dont expirés",expired,pct(expired),"neutral"],
+    ["Autres échecs",other,pct(other),"bad"],
+    ["Incertains",uncertain,pct(uncertain),""],
+    ["Non envoyés",skipped,pct(skipped),""],
+    ["Restants",pending,pct(pending),""],
+    ["Traités",total-pending,pct(total-pending),""]
+  ];
+  const segment=(name,count)=>total>0&&count>0?'<span class="segment-'+name+'" style="width:'+Math.min(100,100*count/total)+'%"></span>':"";
+  const bar=segment("accepted",sent)+segment("expired",expired||0)+segment("error",other??failed)+segment("uncertain",uncertain)+segment("skipped",skipped)+segment("pending",pending);
+  const values=metrics.map(([label,count,percent,color])=>`<div class="report-metric"><span>${label}</span><strong class="report-value ${color}">${nfmt(count)}</strong>${percent!=null?`<small>${pfmt(percent)}</small>`:""}</div>`).join("");
+  const excludedRate=data.accepted_rate_excluding_expired;
+  const http=(Array.isArray(data.http_counts)?data.http_counts:[]).map(r=>`<li>HTTP ${nfmt(r.status)} : ${nfmt(r.count)} réponse(s)</li>`).join("");
+  const statusClass=["completed","partial","error","preparing","queued","sending"].includes(data.status)?data.status:"";
+  let duration="—";
+  if(data.completed_at!=null && data.created_at!=null) {
+    const sec=Math.max(0,Math.round((Number(data.completed_at)-Number(data.created_at))/1000));
+    duration=sec<60?sec+" s":Math.floor(sec/60)+" min "+sec%60+" s";
+  }
+  return `<article class="report-card">
+    <div class="report-head">
+      <h3>${escapeHtml(data.title||"Notification")}</h3>
+      <span class="report-state ${statusClass}">${escapeHtml(reportState(data))}</span>
+    </div>
+    <div class="report-meta">${escapeHtml(reportDate(data.created_at))} · ${reportOrigin(data.origin)} · ${escapeHtml(targetLabel(data.target))}</div>
+    <div class="report-rate">${pfmt(acceptedRate)}</div>
+    <div class="report-rate-caption">Taux d’acceptation sur l’ensemble des destinataires${completed?"":" (provisoire)"}</div>
+    <div class="report-bar" aria-hidden="true">${bar}</div>
+    <div class="report-metrics">${values}</div>
+    <div class="report-row"><span>Taux d’acceptation parmi les traités hors expirés et non envoyés</span><span>${pfmt(excludedRate)}</span></div>
+    <div class="report-row"><span>Durée de traitement</span><span>${escapeHtml(duration)}</span></div>
+    <div class="report-row"><span>Fin de diffusion</span><span>${escapeHtml(reportDate(data.completed_at))}</span></div>
+    <details class="report-details"><summary>Message et réponses du service Push</summary>
+      <p>${escapeHtml(data.body||"Message non disponible.")}</p>
+      ${http?`<ul>${http}</ul>`:"<p>Codes HTTP détaillés non enregistrés ou pas encore disponibles.</p>"}
+      ${expired==null?"<p>Le détail des expirations de cet ancien rapport n’est pas disponible.</p>":""}
+    </details>
+    <p class="summary-note">Acceptés = acceptation par le serveur Push ; réception sur téléphone non confirmée.</p>
+    <button class="secondary-btn report-download" type="button" data-report-download="${escapeHtml(data.dispatch_id||"")}" style="width:100%;margin-top:10px">Télécharger le rapport (.txt)</button>
+  </article>`;
+}
+function reportText(data) {
+  const values=[
+    ["Destinataires",data.total_count],["Acceptés",data.sent_count],["Échecs (total)",data.failed_count],
+    ["Dont expirés",data.expired_count],["Autres échecs",data.other_failed_count],
+    ["Incertains",data.uncertain_count],["Non envoyés",data.skipped_count],["Restants",data.pending_count]
+  ];
+  return [
+    "APÉRO DE NUIT 66 — RAPPORT PUSH",
+    "Identifiant : "+(data.dispatch_id||"—"),"Titre : "+(data.title||"—"),"Message : "+(data.body||"—"),
+    "Cible : "+targetLabel(data.target),"Origine : "+reportOrigin(data.origin),"Statut : "+reportState(data),
+    "Début : "+reportDate(data.created_at),"Fin : "+reportDate(data.completed_at),"",
+    ...values.map(([label,count])=>label+" : "+nfmt(count)),
+    "Taux d’acceptation : "+pfmt(data.accepted_rate),"Taux d’échec : "+pfmt(data.failure_rate),
+    "Taux d’expiration : "+pfmt(data.expired_rate),"Taux d’autres échecs : "+pfmt(data.other_failure_rate),
+    "Taux d’incertains : "+pfmt(data.uncertain_rate),"Taux de non-envois : "+pfmt(data.skipped_rate),
+    "Taux d’acceptation hors expirés et non envoyés parmi les traités : "+pfmt(data.accepted_rate_excluding_expired),"",
+    "Réponses HTTP :",
+    ...(data.http_counts?.length?data.http_counts.map(r=>"HTTP "+r.status+" : "+nfmt(r.count)):["Détail non enregistré ou pas encore disponible."]),
+    "", "Acceptation par le serveur Push ; réception sur téléphone non confirmée."
+  ].join("\n");
+}
+function downloadReport(data) {
+  if(!data)return;
+  const url=URL.createObjectURL(new Blob([reportText(data)],{type:"text/plain;charset=utf-8"}));
+  const link=document.createElement("a");
+  link.href=url;link.download="ADN66-PUSH-Rapport-"+String(data.dispatch_id||"diffusion").replace(/[^a-zA-Z0-9_-]/g,"")+".txt";
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+let latestReportData=null,lastFinishedDispatchId=null;
+let reportRows=[],reportCursor=null,reportLoading=false,reportVisible=false;
+let latestReportSignature="";
+function renderReportsList() {
+  const list=$("reportsList");if(!list)return;
+  list.innerHTML=reportRows.length?reportRows.map(reportCardHtml).join(""):'<div class="empty-box">Aucun rapport enregistré.</div>';
+  if($("moreReportsBtn"))$("moreReportsBtn").hidden=!reportCursor;
+}
+function updateLatestReport(data) {
+  const signature=JSON.stringify(data);
+  if(signature===latestReportSignature)return;
+  latestReportSignature=signature;
+  latestReportData=data;
+  if(data?.dispatch_id && ["completed","partial","error"].includes(data.status) && lastFinishedDispatchId!==data.dispatch_id) {
+    lastFinishedDispatchId=data.dispatch_id;
+    loadStats({silent:true});
+  }
+  const html=reportCardHtml(data);
+  for(const id of ["dashboardLatestReport","sendLatestReport"]) {
+    if($(id)){ $(id).innerHTML=html; if(id==="dashboardLatestReport")$(id).className=""; }
+  }
+  if(reportVisible && data?.dispatch_id) {
+    const idx=reportRows.findIndex(r=>r.dispatch_id===data.dispatch_id);
+    if(idx>=0) reportRows[idx]=data;else reportRows.unshift(data);
+    renderReportsList();
+  }
+}
+async function loadReports({more=false}={}) {
+  if(reportLoading||!isWorkerReady())return;
+  if(more&&!reportCursor)return;
+  reportLoading=true;
+  const button=$("moreReportsBtn");if(button)button.disabled=true;
+  setMiniStatus($("reportsStatus"),"Chargement des rapports…","warn");
+  try {
+    const cursor=more&&reportCursor?"&before="+encodeURIComponent(reportCursor):"";
+    const res=await fetch(`${cfg.WORKER_BASE_URL}/admin/push/reports?limit=20${cursor}`,{cache:"no-store",headers:headers(false)});
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const data=await res.json();
+    if(!Array.isArray(data.reports))throw new Error("Rapports indisponibles.");
+    const combined=more?[...reportRows,...data.reports]:data.reports;
+    reportRows=[...new Map(combined.map(r=>[r.dispatch_id,r])).values()];
+    reportCursor=data.next_cursor||null;
+    renderReportsList();
+    setMiniStatus($("reportsStatus"),`${reportRows.length} rapport(s) affiché(s).`,"success");
+  }catch(error){setMiniStatus($("reportsStatus"),"Rapports indisponibles : "+error.message,"error");}
+  finally{reportLoading=false;if(button)button.disabled=false;}
+}
+
 let dispatchPolling = null;
 let sendInFlight = false;
 let dispatchBusy = false;
@@ -274,6 +422,7 @@ function syncSendButton() {
 }
 function renderDispatch(data) {
   const status=$("dispatchStatus");
+  updateLatestReport(data);
   if(!data || data.status==="none") { dispatchBusy=false; syncSendButton(); return; }
   const done=["completed","partial","error"].includes(data.status);
   const remaining=Math.max(0,Number(data.cooldown_until||0)-Date.now());
@@ -285,7 +434,7 @@ function renderDispatch(data) {
   const processed=Number(data.sent_count||0)+Number(data.failed_count||0)+Number(data.uncertain_count||0)+Number(data.skipped_count||0);
   const progress=$("dispatchProgress");
   if(progress) { progress.max=Math.max(1,total); progress.value=processed; progress.hidden=false; }
-  const line=`${processed}/${total} traités — Acceptés : ${data.sent_count||0} · Échecs : ${data.failed_count||0} · Incertains : ${data.uncertain_count||0} · Non envoyés : ${data.skipped_count||0}`;
+  const line=`${processed}/${total} traités — Acceptés : ${data.sent_count||0} · Échecs : ${data.failed_count||0} (dont expirés : ${data.expired_count??"—"}) · Incertains : ${data.uncertain_count||0} · Non envoyés : ${data.skipped_count||0}`;
   if(data.status==="error") setMiniStatus(status,"Diffusion interrompue. "+line,"error");
   else if(done) setMiniStatus(status,(data.status==="partial"?"Diffusion partielle. ":"Diffusion terminée. ")+line+(remaining>0?` · Nouvelle diffusion possible dans ${Math.ceil(remaining/1000)} s.`:""),data.status==="partial"?"warn":"success");
   else setMiniStatus(status,"Diffusion en cours — "+line,"warn");
@@ -303,7 +452,7 @@ async function loadDispatchStatus(id="") {
 function startDispatchPolling() {
   clearInterval(dispatchPolling);
   loadDispatchStatus();
-  dispatchPolling=setInterval(()=>loadDispatchStatus(),5000);
+  dispatchPolling=setInterval(()=>{if(document.visibilityState!=="hidden")loadDispatchStatus();},5000);
 }
 
 async function sendNotification(e) {
@@ -469,8 +618,8 @@ async function saveSchedule(e) {
 function startAutoRefresh() {
   clearInterval(statsTimer);
   clearInterval(historyTimer);
-  statsTimer = setInterval(() => loadStats({ silent: true }), 4000);
-  historyTimer = setInterval(() => loadHistory({ silent: true }), 8000);
+  statsTimer = setInterval(() => { if(document.visibilityState!=="hidden")loadStats({ silent: true }); }, 60000);
+  historyTimer = setInterval(() => { if(document.visibilityState!=="hidden")loadHistory({ silent: true }); }, 30000);
 }
 
 function bindTabs() {
@@ -479,7 +628,9 @@ function bindTabs() {
   function open(name) {
     buttons.forEach(b => b.classList.toggle("active", b.dataset.adminTab === name));
     panels.forEach(p => p.classList.toggle("active", p.dataset.adminPanel === name));
+    reportVisible=name==="reports";
     if (name === "history") loadHistory();
+    if (name === "reports") loadReports();
   }
   buttons.forEach(b => b.addEventListener("click", () => open(b.dataset.adminTab)));
   open("dashboard");
@@ -487,8 +638,21 @@ function bindTabs() {
 
 function init() {
   bindTabs();
+  document.addEventListener("click",e=>{
+    const button=e.target?.closest?.("[data-report-download]");
+    if(!button)return;
+    const id=button.dataset.reportDownload;
+    downloadReport(latestReportData?.dispatch_id===id?latestReportData:reportRows.find(r=>r.dispatch_id===id));
+  });
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible"){loadStats({silent:true});loadDispatchStatus();}
+  });
   $("refreshStatsBtn")?.addEventListener("click", () => loadStats());
   $("refreshHistoryBtn")?.addEventListener("click", () => loadHistory());
+  $("refreshReportsBtn")?.addEventListener("click", () => loadReports());
+  $("moreReportsBtn")?.addEventListener("click", () => loadReports({more:true}));
+  $("openReportsBtn")?.addEventListener("click",()=>document.querySelector('[data-admin-tab="reports"]')?.click());
+  $("openHistoryBtn")?.addEventListener("click",()=>document.querySelector('[data-admin-tab="history"]')?.click());
   $("sendForm")?.addEventListener("submit", sendNotification);
   $("scheduleForm")?.addEventListener("submit", saveSchedule);
   $("addScheduleSlot")?.addEventListener("click", () => createSlot({ days: [], time: "19:30" }));
