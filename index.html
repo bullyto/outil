@@ -306,6 +306,23 @@
       border:1px solid var(--border)!important;
     }
 
+
+    /* Diagnostic incertain ou pause : même fenêtre, teinte ambre. */
+    .adn-ai-alert-backdrop[data-severity="warning"] .adn-ai-alert{
+      border-color:rgba(245,158,11,.55);
+      background:radial-gradient(circle at top left,rgba(245,158,11,.16),transparent 34%),
+        linear-gradient(180deg,rgba(17,24,39,.98),rgba(11,18,32,.98));
+    }
+    .adn-ai-alert-backdrop[data-severity="warning"] .adn-ai-alert-title,
+    .adn-ai-alert-backdrop[data-severity="warning"] .adn-ai-alert-list{
+      color:#fde68a;
+    }
+    .adn-ai-alert-backdrop[data-severity="warning"] .adn-ai-alert-list{
+      border-color:rgba(245,158,11,.30);
+    }
+    /* Une longue liste de diagnostics reste lisible sur mobile. */
+    .adn-ai-alert{max-height:calc(100dvh - 36px);overflow:auto;}
+
     @media (max-width: 1060px){
       .shortcut-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
     }
@@ -431,18 +448,15 @@
         <button class="adn-ai-alert-close" type="button" id="adnAiAlertClose" aria-label="Fermer">×</button>
       </div>
 
-      <p>
-        La publication automatique Facebook semble avoir un problème. Vérifiez le token Meta/Facebook,
-        l’activation automatique ou la prochaine publication prévue.
-      </p>
+      <p id="adnAiAlertIntro">Vérification de l’Agent IA Facebook.</p>
 
       <div class="adn-ai-alert-list" id="adnAiAlertDetails">Diagnostic indisponible.</div>
 
       <div class="adn-ai-alert-actions">
-        <a class="adn-ai-alert-primary" href="https://agent-ia.apero-nuit-du-66.workers.dev/admin?key=test123" target="_blank" rel="noopener">
+        <a class="adn-ai-alert-primary" href="https://agent-ia.apero-nuit-du-66.workers.dev/admin" target="_blank" rel="noopener">
           Ouvrir Agent IA
         </a>
-        <a class="adn-ai-alert-secondary" href="https://agent-ia.apero-nuit-du-66.workers.dev/admin/auto-status?key=test123" target="_blank" rel="noopener">
+        <a class="adn-ai-alert-secondary" href="https://agent-ia.apero-nuit-du-66.workers.dev/health" target="_blank" rel="noopener">
           Voir diagnostic
         </a>
         <button class="adn-ai-alert-secondary" type="button" id="adnAiAlertIgnore">
@@ -464,108 +478,120 @@
 
   <script>
     (function () {
-      const AGENT_IA_STATUS_URL = "https://agent-ia.apero-nuit-du-66.workers.dev/admin/auto-status?key=test123";
+      "use strict";
+      const HEALTH_URL = "https://agent-ia.apero-nuit-du-66.workers.dev/health";
       const CHECK_TIMEOUT_MS = 8000;
-
+      const CHECK_INTERVAL_MS = 5 * 60 * 1000;
+      const MESSAGES = {
+        db_config: "Base D1 non configurée.",
+        diagnostic_unavailable: "Diagnostic temporairement indisponible. Ce n’est pas une panne de publication confirmée.",
+        monitor_pending: "Surveillance en cours d’initialisation. Attendre le prochain passage du CRON.",
+        openai_config: "Clé OpenAI non configurée.",
+        meta_config: "Configuration Meta/Facebook incomplète.",
+        r2_config: "Stockage des images R2 non configuré.",
+        public_url_config: "URL publique des images non configurée ou incorrecte.",
+        cron_unknown: "Dernier passage du CRON non vérifiable.",
+        cron_stale: "Le CRON n’a pas été exécuté depuis au moins 20 minutes.",
+        catalog_invalid: "Catalogue d’images non complet ou non validé.",
+        meta_unknown: "Dernière vérification Meta indisponible ou en attente.",
+        meta_invalid: "Facebook refuse l’accès à la page : vérifier le token et ses permissions.",
+        r2_unknown: "Dernier contrôle du stockage R2 indisponible ou en attente.",
+        r2_invalid: "Une image attendue est manquante ou a été modifiée dans R2.",
+        publication_uncertain: "Incident d’envoi Facebook : vérifier la publication avant toute relance.",
+        publication_failed: "Le dernier traitement de publication a échoué.",
+        publication_retry: "Une publication est en attente d’une nouvelle tentative.",
+        publication_missed: "Un créneau surveillé s’est terminé sans publication confirmée.",
+        calendar_missing: "Aucune prochaine publication prévue dans le calendrier.",
+        paused: "Les publications automatiques sont désactivées."
+      };
       const backdrop = document.getElementById("adnAiAlertBackdrop");
+      const title = document.getElementById("adnAiAlertTitle");
+      const intro = document.getElementById("adnAiAlertIntro");
       const detailsBox = document.getElementById("adnAiAlertDetails");
       const closeBtn = document.getElementById("adnAiAlertClose");
       const ignoreBtn = document.getElementById("adnAiAlertIgnore");
+      let inFlight = false, dismissed = "", currentSignature = "", lastCheck = 0;
+      if (!backdrop || !title || !intro || !detailsBox) return;
 
-      function showAiAlert(lines) {
-        if (!backdrop || !detailsBox) return;
+      function hideAiAlert() {
+        backdrop.classList.remove("show");
+      }
+      function dismissAiAlert() {
+        dismissed = currentSignature;
+        hideAiAlert();
+      }
+      function render(state, codes, extraText) {
+        if (state === "healthy") {
+          currentSignature = "";
+          dismissed = "";
+          hideAiAlert();
+          return;
+        }
+        const signature = state + ":" + codes.slice().sort().join(",");
+        currentSignature = signature;
+        if (dismissed === signature) return;
+        // Réafficher seulement une situation nouvelle, puis se fermer dès le retour à la normale.
+        dismissed = "";
+        backdrop.dataset.severity = state === "error" ? "error" : "warning";
+        title.textContent = state === "error" ? "⚠️ Problème Agent IA Facebook"
+          : state === "paused" ? "ℹ️ Agent IA Facebook en pause" : "⚠️ Vérification Agent IA Facebook";
+        intro.textContent = state === "error" ? "Le diagnostic a détecté un problème qui nécessite ton attention."
+          : state === "paused" ? "L’automatisation est arrêtée. Aucune publication ne sera envoyée tant qu’elle reste désactivée."
+          : "Un contrôle est en attente ou temporairement indisponible. Cela ne signifie pas que les publications sont en panne.";
+        const lines = codes.map(code => MESSAGES[code] || "Un contrôle nécessite une vérification dans l’administration.");
+        if (extraText) lines.push(extraText);
         detailsBox.textContent = lines.join("\n");
         backdrop.classList.add("show");
       }
+      if (closeBtn) closeBtn.addEventListener("click", dismissAiAlert);
+      if (ignoreBtn) ignoreBtn.addEventListener("click", dismissAiAlert);
+      backdrop.addEventListener("click", event => { if (event.target === backdrop) dismissAiAlert(); });
+      document.addEventListener("keydown", event => { if (event.key === "Escape" && backdrop.classList.contains("show")) dismissAiAlert(); });
 
-      function hideAiAlert() {
-        if (!backdrop) return;
-        backdrop.classList.remove("show");
-      }
-
-      if (closeBtn) closeBtn.addEventListener("click", hideAiAlert);
-      if (ignoreBtn) ignoreBtn.addEventListener("click", hideAiAlert);
-      if (backdrop) {
-        backdrop.addEventListener("click", function (event) {
-          if (event.target === backdrop) hideAiAlert();
-        });
-      }
-
-      async function checkAgentIaStatus() {
+      async function fetchHealth() {
         const controller = new AbortController();
-        const timeout = setTimeout(function () {
-          controller.abort();
-        }, CHECK_TIMEOUT_MS);
-
+        const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
         try {
-          const response = await fetch(AGENT_IA_STATUS_URL, {
-            method: "GET",
-            cache: "no-store",
-            signal: controller.signal
+          const response = await fetch(HEALTH_URL, {
+            method: "GET", mode: "cors", credentials: "omit", cache: "no-store", signal: controller.signal
           });
-
-          clearTimeout(timeout);
-
-          if (!response.ok) {
-            showAiAlert([
-              "Worker Agent IA inaccessible.",
-              "Erreur HTTP : " + response.status,
-              "Action : ouvrir l’admin Agent IA et vérifier le Worker Cloudflare."
-            ]);
-            return;
-          }
-
           const data = await response.json();
-
-          const problems = [];
-
-          if (!data || data.ok !== true) {
-            problems.push("Le diagnostic Agent IA ne répond pas correctement.");
+          if (!data || data.schema !== 1 || !["healthy", "warning", "error", "paused"].includes(data.state)
+              || !Array.isArray(data.issues) || data.issues.length > 30
+              || !data.issues.every(code => typeof code === "string" && Object.prototype.hasOwnProperty.call(MESSAGES, code))
+              || (data.state === "healthy" ? data.ok !== true || data.issues.length !== 0 : data.ok !== false || data.issues.length === 0)
+              || (!response.ok && data.state === "healthy")) {
+            throw new Error("Diagnostic incompatible");
           }
-
-          if (data.enabled !== true) {
-            problems.push("Auto-publication désactivée.");
-          }
-
-          if (!data.token_status || data.token_status.ok !== true) {
-            problems.push("Token Facebook invalide ou impossible à vérifier.");
-          }
-
-          if (!data.next_date || !data.next_time) {
-            problems.push("Aucune prochaine publication programmée.");
-          }
-
-          if (data.last_status && String(data.last_status).toLowerCase().includes("error")) {
-            problems.push("Dernier statut en erreur : " + (data.last_message || "Erreur inconnue."));
-          }
-
-          if (data.token_status && data.token_status.error) {
-            problems.push("Erreur token : " + data.token_status.error);
-          }
-
-          if (problems.length > 0) {
-            showAiAlert([
-              "Diagnostic Agent IA Facebook : problème détecté.",
-              "",
-              ...problems,
-              "",
-              "Dernier message : " + (data.last_message || "Aucun"),
-              "Prochaine publication : " + ((data.next_date && data.next_time) ? data.next_date + " à " + data.next_time : "non définie")
-            ]);
-          }
-        } catch (error) {
-          clearTimeout(timeout);
-
-          showAiAlert([
-            "Impossible de vérifier l’Agent IA Facebook.",
-            "Erreur : " + (error && error.message ? error.message : String(error)),
-            "Causes possibles : Worker inaccessible, réseau, CORS, clé admin invalide ou Cloudflare indisponible."
-          ]);
+          return data;
+        } finally {
+          clearTimeout(timer);
         }
       }
-
-      window.addEventListener("load", function () {
+      async function checkAgentIaStatus() {
+        if (inFlight) return;
+        inFlight = true;
+        lastCheck = Date.now();
+        try {
+          let result;
+          try { result = await fetchHealth(); }
+          catch {
+            // Une deuxième tentative évite les alertes sur un simple changement de réseau.
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            result = await fetchHealth();
+          }
+          render(result.state, result.issues);
+        } catch {
+          render("warning", ["diagnostic_unavailable"], "Vérifie la connexion ou ouvre l’administration pour contrôler l’état réel.");
+        } finally { inFlight = false; }
+      }
+      window.addEventListener("load", () => {
         setTimeout(checkAgentIaStatus, 1200);
+        setInterval(() => { if (!document.hidden) checkAgentIaStatus(); }, CHECK_INTERVAL_MS);
+      });
+      window.addEventListener("online", checkAgentIaStatus);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && Date.now() - lastCheck >= 30000) checkAgentIaStatus();
       });
     })();
   </script>
