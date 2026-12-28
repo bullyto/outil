@@ -1,375 +1,601 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <title>PUSH ADN66 • Admin</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#5db7ee">
-  <meta name="robots" content="noindex,nofollow">
-  <meta name="description" content="Administration PUSH Apéro de Nuit 66.">
-  <link rel="manifest" href="./manifest.webmanifest">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Outils ADN66 — Modules</title>
+  <meta name="theme-color" content="#5db7ee" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Outils ADN66" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
   <style>
-:root{
-  --primary:#5db7ee;--bg:#0b1220;--deep:#070b12;--card:#111827;--card2:#172033;--input:#0f172a;
-  --border:#283447;--text:#f8fafc;--soft:#cbd5e1;--muted:#94a3b8;--success:#16a34a;--danger:#dc2626;
-  --green:#86efac;--red:#fecaca;--shadow:0 24px 70px rgba(0,0,0,.42)
-}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at top,rgba(93,183,238,.18),transparent 30%),linear-gradient(180deg,var(--deep),var(--bg) 35%,#111827 100%);overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.28),transparent 85%)}
-button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}.app{position:relative;z-index:1;width:min(1180px,100%);margin:0 auto;padding:14px 14px 42px}
-.topbar{position:sticky;top:0;z-index:50;margin:-14px -14px 14px;padding:14px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(7,11,18,.98),rgba(11,18,32,.92));backdrop-filter:blur(14px)}
-.topbar-inner{width:min(1180px,100%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{width:64px;height:64px;border-radius:21px;display:grid;place-items:center;background:linear-gradient(180deg,rgba(93,183,238,.22),rgba(15,23,42,.9));border:1px solid rgba(93,183,238,.38);box-shadow:0 12px 28px rgba(0,0,0,.36);padding:4px;flex:0 0 auto}.logo img{width:100%;height:100%;object-fit:contain;border-radius:17px;display:block}
-.brand small{display:block;color:var(--primary);font-weight:1000;letter-spacing:.12em;text-transform:uppercase;font-size:11px}.brand h1{margin:2px 0 0;font-size:clamp(20px,4vw,32px);line-height:1.05}.brand p{margin:4px 0 0;color:var(--soft);font-weight:800;font-size:12px}.topbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto}.lock-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:14px;min-height:44px;padding:0 13px;font-weight:1000;white-space:nowrap}
-.main-tabs,.admin-tabs{display:flex;gap:10px;overflow:auto;scrollbar-width:none;padding:3px 0 14px}.main-tabs::-webkit-scrollbar,.admin-tabs::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:rgba(17,24,39,.9);color:var(--text);font-weight:1000}.tab.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 12px 28px rgba(93,183,238,.2)}
-.main-panel,.admin-panel{display:none}.main-panel.active,.admin-panel.active{display:block}.card{background:linear-gradient(180deg,rgba(17,24,39,.96),rgba(23,32,51,.94));border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.card h2{margin:0;font-size:20px}.card p{margin:5px 0 0;color:var(--muted);font-weight:800;font-size:13px;line-height:1.35}.grid{display:grid;gap:12px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.stat{background:rgba(15,23,42,.72);border:1px solid var(--border);border-radius:18px;padding:14px}.stat span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;font-weight:1000;letter-spacing:.06em}.stat strong{display:block;margin-top:6px;font-size:28px}.pill{display:inline-flex;align-items:center;border:1px solid rgba(93,183,238,.35);background:rgba(93,183,238,.1);color:#dff4ff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:1000;white-space:nowrap}
-label{display:grid;gap:8px;color:var(--soft);font-size:13px;font-weight:1000}input,select,textarea{width:100%;border:1px solid var(--border);background:var(--input);color:var(--text);border-radius:16px;padding:14px;outline:none}textarea{min-height:108px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:rgba(93,183,238,.64);box-shadow:0 0 0 4px rgba(93,183,238,.12)}
-.primary-btn,.secondary-btn,.ghost-btn{border-radius:16px;border:1px solid var(--border);min-height:46px;padding:0 15px;font-weight:1000}.primary-btn{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 16px 38px rgba(93,183,238,.22)}.secondary-btn,.ghost-btn{background:rgba(15,23,42,.85);color:var(--text)}.danger-mini{color:var(--red);border-color:rgba(220,38,38,.35)}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions>*{flex:1 1 160px}.status,.mini-status{border-radius:16px;padding:12px 13px;background:rgba(15,23,42,.72);border:1px solid var(--border);color:var(--soft);font-weight:900}.status.success,.mini-status[data-type="success"]{color:var(--green);background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.35)}.status.warn,.mini-status[data-type="warn"]{color:#dff4ff;background:rgba(93,183,238,.1);border-color:rgba(93,183,238,.35)}.status.error,.mini-status[data-type="error"]{color:var(--red);background:rgba(220,38,38,.1);border-color:rgba(220,38,38,.35)}
-.image-preview{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;background:rgba(15,23,42,.7);border:1px solid var(--border);border-radius:18px;padding:12px}.image-preview img{width:100%;height:86px;object-fit:cover;border-radius:14px}.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);background:rgba(15,23,42,.7);border-radius:18px;padding:14px}.switch input{width:auto;transform:scale(1.25)}.slot-row{display:grid;grid-template-columns:1fr 150px auto;gap:10px;align-items:center;border:1px solid var(--border);background:rgba(15,23,42,.6);border-radius:18px;padding:12px}.history-list{display:grid;gap:10px}.history-item{display:grid;gap:6px;border:1px solid var(--border);background:rgba(15,23,42,.7);border-radius:18px;padding:13px}.history-item strong{font-size:14px}.history-item span,.history-item small{color:var(--soft);font-weight:800}.history-item code{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis}.empty-box{color:var(--muted);font-weight:900;border:1px dashed var(--border);border-radius:18px;padding:16px;text-align:center}.subscribe-compact{max-width:680px;margin:auto}.big-title{font-size:clamp(28px,7vw,44px);margin:0 0 12px;line-height:1}
-.day-picker{display:flex;flex-wrap:wrap;gap:8px}.day-chip{display:inline-flex;align-items:center;justify-content:center;margin:0}.day-chip input{position:absolute;opacity:0;pointer-events:none}.day-chip span{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:rgba(15,23,42,.85);color:var(--soft);font-weight:1000;font-size:13px}.day-chip input:checked+span{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 10px 24px rgba(93,183,238,.18)}
+    :root{
+      --primary:#5db7ee;
+      --bg:#0b1220;
+      --bg-deep:#070b12;
+      --bg-mid:#111827;
+      --bg-soft:#1f2937;
+      --card:#111827;
+      --card-2:#172033;
+      --border:#283447;
+      --text:#f8fafc;
+      --text-soft:#cbd5e1;
+      --text-muted:#94a3b8;
+      --radius-xl:26px;
+      --shadow:0 18px 40px rgba(0,0,0,.35);
+    }
 
-/* ===== MENU ADN66 — logos modules ===== */
-.adn66-header-menu{position:relative;z-index:2000;display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto}
-.adn66-menu-btn{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-weight:1000;display:inline-flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 12px 28px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap}
-.adn66-menu-btn:hover{border-color:rgba(93,183,238,.45);background:var(--card2)}
-.adn66-menu-btn:active{transform:translateY(1px)}
-.adn66-menu-burger{display:inline-grid;gap:4px;width:18px;flex:0 0 auto}
-.adn66-menu-burger span{display:block;width:18px;height:2px;border-radius:999px;background:var(--text)}
-.adn66-menu-panel{position:fixed;top:calc(env(safe-area-inset-top) + 76px);right:max(12px, env(safe-area-inset-right));width:min(380px, calc(100vw - 24px));max-height:calc(100dvh - 92px);overflow:auto;display:none;padding:10px;border-radius:22px;border:1px solid var(--border);background:linear-gradient(180deg, rgba(17,24,39,.98), rgba(23,32,51,.98));box-shadow:0 26px 60px rgba(0,0,0,.45);overscroll-behavior:contain}
-.adn66-menu-panel.is-open{display:block}
-.adn66-menu-head{padding:10px 10px 12px;border-bottom:1px solid var(--border);margin-bottom:10px}
-.adn66-menu-kicker{margin:0 0 4px;color:var(--primary);font-size:11px;font-weight:1000;letter-spacing:.12em;text-transform:uppercase}
-.adn66-menu-title{margin:0;color:var(--text);font-size:18px;line-height:1.1;font-weight:1000}
-.adn66-menu-list{display:grid;gap:8px}
-.adn66-menu-item{display:flex;align-items:center;gap:12px;min-width:0;padding:11px;border-radius:17px;border:1px solid var(--border);background:var(--input);color:var(--text);text-decoration:none;transition:.16s ease}
-.adn66-menu-item:hover{background:rgba(93,183,238,.10);border-color:rgba(93,183,238,.38)}
-.adn66-menu-item.is-current{background:rgba(93,183,238,.16);border-color:rgba(93,183,238,.48)}
-.adn66-menu-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(180deg, rgba(93,183,238,.20), rgba(93,183,238,.08));border:1px solid rgba(93,183,238,.24);flex:0 0 auto;padding:3px}
-.adn66-menu-icon img{width:100%;height:100%;object-fit:contain;border-radius:13px;display:block}
-.adn66-menu-text{min-width:0;flex:1 1 auto}
-.adn66-menu-text strong{display:block;color:var(--text);font-size:15px;line-height:1.1;font-weight:1000;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adn66-menu-text span{display:block;color:var(--muted);font-size:12px;line-height:1.35;font-weight:800}
-.adn66-menu-arrow{color:var(--muted);font-size:18px;font-weight:1000;flex:0 0 auto}
-@media(max-width:760px){.topbar-inner{display:grid;grid-template-columns:1fr auto;align-items:center}.topbar-actions{grid-column:1 / -1;width:100%;justify-content:space-between}.logo{width:58px;height:58px}.adn66-menu-btn{min-height:42px;padding:0 12px;border-radius:13px;font-size:0}.adn66-menu-btn::after{content:"Menu";font-size:13px}.adn66-menu-panel{top:calc(env(safe-area-inset-top) + 76px);left:12px;right:12px;width:auto;max-height:calc(100dvh - 88px)}}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;min-height:100%}
 
-@media(max-width:760px){.grid.two,.grid.four{grid-template-columns:1fr 1fr}.slot-row{grid-template-columns:1fr}.card{padding:15px}.brand p{display:none}.lock-btn{padding:0 10px;font-size:13px}.image-preview{grid-template-columns:1fr}.grid.four .stat strong{font-size:24px}}
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at top, rgba(93,183,238,.16) 0%, rgba(93,183,238,0) 28%),
+        linear-gradient(180deg,var(--bg-deep) 0%, var(--bg) 30%, var(--bg-mid) 72%, var(--bg-soft) 100%);
+      overflow-x:hidden;
+    }
 
-/* Tableau de bord et rapports de diffusion */
-.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.stat .good,.report-value.good{color:var(--green)}.stat .bad,.report-value.bad{color:var(--red)}
-.stat .neutral,.report-value.neutral{color:#fcd34d}.stat .primary{color:var(--primary)}
-.summary-note{font-size:12px!important;font-weight:650!important;color:var(--muted)!important}
-.report-card{border:1px solid var(--border);background:rgba(15,23,42,.7);border-radius:18px;padding:14px;min-width:0}
-.report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.report-head h3{margin:0;font-size:16px;overflow-wrap:anywhere;min-width:0;max-width:100%}
-.report-meta{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 12px}
-.report-state{padding:5px 9px;border-radius:999px;border:1px solid var(--border);font-size:11px;font-weight:850;white-space:normal}
-.report-state.completed{color:var(--green);border-color:#166534}.report-state.partial,.report-state.error{color:#fcd34d;border-color:#92400e}
-.report-bar{display:flex;width:100%;height:12px;border-radius:999px;overflow:hidden;background:var(--border);margin:12px 0}
-.report-bar span{min-width:0;height:100%}
-.segment-accepted{background:#22c55e}.segment-expired{background:#f59e0b}.segment-error{background:#ef4444}.segment-uncertain{background:#a78bfa}.segment-skipped{background:#64748b}.segment-pending{background:#263449}
-.report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
-.report-metric{border:1px solid var(--border);background:var(--card);border-radius:12px;padding:10px;min-width:0}
-.report-metric span{font-size:11px;color:var(--muted);display:block;text-transform:uppercase;overflow-wrap:anywhere;font-weight:850}
-.report-value{font-size:21px;font-weight:900;margin-top:3px;display:block;overflow-wrap:anywhere}
-.report-metric small{color:var(--soft);font-size:11px}
-.report-details{border-top:1px solid var(--border);padding-top:10px;margin-top:10px;color:var(--soft);font-size:13px;overflow-wrap:anywhere}
-.report-details summary{cursor:pointer;color:var(--primary);font-weight:850;padding:4px 0}
-.report-details p{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650}
-.report-details ul{padding-left:20px;margin:8px 0}
-.report-list{display:grid;gap:12px;margin:12px 0}
-.report-rate{font-size:30px;font-weight:1000;color:var(--green);line-height:1.1;margin-top:8px}
-.report-rate-caption{font-size:12px;color:var(--soft);margin-top:5px}
-.report-row{display:flex;justify-content:space-between;gap:8px;align-items:start;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
-.report-row span:last-child{text-align:right;font-weight:850}
-@media(max-width:760px){.grid.three,.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.card-head{flex-wrap:wrap}.report-card{padding:12px}}
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size:24px 24px;
+      mask-image:linear-gradient(to bottom, rgba(0,0,0,.25), transparent 85%);
+      z-index:0;
+    }
+
+    .page{
+      position:relative;
+      z-index:1;
+      max-width:1180px;
+      margin:0 auto;
+      padding:18px 14px 34px;
+    }
+
+    .sr-only{
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
+
+    .modules-panel{
+      margin:0;
+      padding:18px;
+      border-radius:var(--radius-xl);
+      background:
+        radial-gradient(circle at top left, rgba(93,183,238,.18), transparent 36%),
+        linear-gradient(180deg, rgba(17,24,39,.94), rgba(11,18,32,.88));
+      border:1px solid rgba(93,183,238,.24);
+      box-shadow:var(--shadow);
+    }
+
+    .modules-header{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:14px;
+    }
+
+    .modules-header h1{
+      margin:0;
+      font-size:22px;
+      line-height:1.1;
+      font-weight:950;
+      letter-spacing:-.02em;
+    }
+
+    .modules-header small{
+      color:var(--text-muted);
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.05em;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+
+    .shortcut-grid{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0,1fr));
+      gap:12px;
+    }
+
+    .shortcut-btn{
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:12px;
+      min-height:150px;
+      padding:16px;
+      border-radius:22px;
+      text-decoration:none;
+      color:var(--text);
+      background:rgba(23,32,51,.92);
+      border:1px solid var(--border);
+      box-shadow:0 12px 28px rgba(0,0,0,.26);
+      transition:transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .shortcut-btn:hover{
+      transform:translateY(-2px);
+      border-color:rgba(93,183,238,.42);
+      background:rgba(23,32,51,.98);
+    }
+
+    .shortcut-btn:active{transform:scale(.98)}
+
+    .shortcut-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    .shortcut-icon{
+      width:54px;
+      height:54px;
+      border-radius:17px;
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      background:rgba(15,23,42,.72);
+      border:1px solid rgba(93,183,238,.24);
+      box-shadow:0 10px 24px rgba(93,183,238,.18);
+      flex:0 0 auto;
+    }
+
+    .shortcut-icon img{
+      width:100%;
+      height:100%;
+      display:block;
+      object-fit:cover;
+      border-radius:inherit;
+    }
+
+    .shortcut-rank{
+      color:rgba(248,250,252,.50);
+      font-size:13px;
+      font-weight:950;
+    }
+
+    .shortcut-btn strong{
+      display:block;
+      margin:0 0 5px;
+      font-size:16px;
+      line-height:1.15;
+      font-weight:950;
+      letter-spacing:-.01em;
+    }
+
+    .shortcut-btn span{
+      display:block;
+      color:var(--text-soft);
+      font-size:12.5px;
+      line-height:1.35;
+      font-weight:750;
+    }
+
+    /* ===== Popup alerte Agent IA Facebook ===== */
+    .adn-ai-alert-backdrop{
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background:rgba(2,6,23,.72);
+      backdrop-filter:blur(8px);
+    }
+
+    .adn-ai-alert-backdrop.show{
+      display:flex;
+    }
+
+    .adn-ai-alert{
+      width:min(560px,100%);
+      border-radius:24px;
+      border:1px solid rgba(220,38,38,.55);
+      background:
+        radial-gradient(circle at top left, rgba(220,38,38,.22), transparent 34%),
+        linear-gradient(180deg, rgba(17,24,39,.98), rgba(11,18,32,.98));
+      box-shadow:0 24px 70px rgba(0,0,0,.55);
+      padding:20px;
+      color:var(--text);
+    }
+
+    .adn-ai-alert-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      margin-bottom:12px;
+    }
+
+    .adn-ai-alert-title{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin:0;
+      font-size:20px;
+      line-height:1.15;
+      font-weight:950;
+      color:#fecaca;
+    }
+
+    .adn-ai-alert-close{
+      width:38px;
+      height:38px;
+      border-radius:14px;
+      border:1px solid rgba(248,250,252,.14);
+      background:rgba(15,23,42,.85);
+      color:#f8fafc;
+      font-size:22px;
+      font-weight:900;
+      cursor:pointer;
+    }
+
+    .adn-ai-alert p{
+      margin:0 0 12px;
+      color:var(--text-soft);
+      line-height:1.45;
+      font-size:14px;
+      font-weight:750;
+    }
+
+    .adn-ai-alert-list{
+      margin:12px 0;
+      padding:12px;
+      border-radius:16px;
+      background:rgba(15,23,42,.72);
+      border:1px solid rgba(220,38,38,.30);
+      color:#fecaca;
+      font-size:13px;
+      line-height:1.45;
+      font-weight:800;
+      white-space:pre-wrap;
+    }
+
+    .adn-ai-alert-actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .adn-ai-alert-actions a,
+    .adn-ai-alert-actions button{
+      min-height:44px;
+      border-radius:14px;
+      border:0;
+      padding:12px 14px;
+      font-weight:950;
+      cursor:pointer;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .adn-ai-alert-primary{
+      background:var(--primary);
+      color:white;
+    }
+
+    .adn-ai-alert-secondary{
+      background:#0f172a;
+      color:var(--text);
+      border:1px solid var(--border)!important;
+    }
+
+
+    /* Diagnostic incertain ou pause : même fenêtre, teinte ambre. */
+    .adn-ai-alert-backdrop[data-severity="warning"] .adn-ai-alert{
+      border-color:rgba(245,158,11,.55);
+      background:radial-gradient(circle at top left,rgba(245,158,11,.16),transparent 34%),
+        linear-gradient(180deg,rgba(17,24,39,.98),rgba(11,18,32,.98));
+    }
+    .adn-ai-alert-backdrop[data-severity="warning"] .adn-ai-alert-title,
+    .adn-ai-alert-backdrop[data-severity="warning"] .adn-ai-alert-list{
+      color:#fde68a;
+    }
+    .adn-ai-alert-backdrop[data-severity="warning"] .adn-ai-alert-list{
+      border-color:rgba(245,158,11,.30);
+    }
+    /* Une longue liste de diagnostics reste lisible sur mobile. */
+    .adn-ai-alert{max-height:calc(100dvh - 36px);overflow:auto;}
+
+    @media (max-width: 1060px){
+      .shortcut-grid{grid-template-columns:repeat(2, minmax(0,1fr))}
+    }
+
+    @media (max-width: 720px){
+      .page{padding:14px 12px 28px}
+      .modules-panel{padding:14px;border-radius:22px}
+      .modules-header{align-items:flex-start;flex-direction:column}
+      .modules-header h1{font-size:21px}
+      .shortcut-grid{grid-template-columns:1fr}
+      .shortcut-btn{min-height:auto;flex-direction:row;align-items:center;justify-content:flex-start}
+      .shortcut-head{justify-content:flex-start}
+      .shortcut-rank{display:none}
+      .adn-ai-alert-actions a,
+      .adn-ai-alert-actions button{width:100%}
+    }
   </style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="logo">
-          <img src="../../icons/ADN66_push.png" alt="Logo PUSH ADN66" onerror="this.onerror=null;this.style.display='none';this.parentElement.textContent='🦉';">
-        </div>
-        <div>
-          <small>APÉRO DE NUIT 66</small>
-          <h1>Module PUSH</h1>
-          <p>Notifications, abonnés, programmation et historique</p>
-        </div>
+  <main class="page">
+    <section class="modules-panel" aria-label="Modules ADN66">
+      <div class="modules-header">
+        <h1>APÉRO DE NUIT 66®</h1>
+        <small>Module ADN66</small>
       </div>
 
-      <div class="topbar-actions">
-        <div class="adn66-header-menu">
-          <button class="adn66-menu-btn" id="adn66TopMenuBtn" type="button" aria-expanded="false" aria-controls="adn66TopMenu">
-            <span class="adn66-menu-burger" aria-hidden="true"><span></span><span></span><span></span></span>
-            Menu
-          </button>
+      <div class="shortcut-grid">
+        <a class="shortcut-btn" href="./apps/PUSH/">
+          <div class="shortcut-head">
+            <div class="shortcut-icon"><img src="./icons/ADN66_push.png" alt="PUSH" loading="lazy" /></div>
+            <div class="shortcut-rank">01</div>
+          </div>
+          <div>
+            <strong>PUSH</strong>
+            <span>Notifications, abonnés et campagnes push.</span>
+          </div>
+        </a>
 
-          <nav class="adn66-menu-panel" id="adn66TopMenu" aria-label="Menu outils ADN66">
-            <div class="adn66-menu-head">
-              <p class="adn66-menu-kicker">ADN66</p>
-              <h2 class="adn66-menu-title">Outils internes</h2>
-            </div>
-            <div class="adn66-menu-list">
-              <a class="adn66-menu-item is-current" href="./">
-                <div class="adn66-menu-icon"><img src="../../icons/ADN66_push.png" alt=""></div>
-                <div class="adn66-menu-text"><strong>PUSH</strong><span>Notifications et abonnés</span></div>
-                <div class="adn66-menu-arrow">→</div>
-              </a>
-              <a class="adn66-menu-item" href="../apero/">
-                <div class="adn66-menu-icon"><img src="../../icons/ADN66_calculatrice.png" alt=""></div>
-                <div class="adn66-menu-text"><strong>Calculateur</strong><span>Calculs rapides et outils internes</span></div>
-                <div class="adn66-menu-arrow">→</div>
-              </a>
-              <a class="adn66-menu-item" href="../gps/">
-                <div class="adn66-menu-icon"><img src="../../icons/ADN66_GPS.png" alt=""></div>
-                <div class="adn66-menu-text"><strong>GPS prospection</strong><span>Carte, terrain et prospection</span></div>
-                <div class="adn66-menu-arrow">→</div>
-              </a>
-              <a class="adn66-menu-item" href="../stock/">
-                <div class="adn66-menu-icon"><img src="../../icons/ADN66_stock.png" alt=""></div>
-                <div class="adn66-menu-text"><strong>Stock marchandise</strong><span>Véhicule, local et disponibilité</span></div>
-                <div class="adn66-menu-arrow">→</div>
-              </a>
-              <a class="adn66-menu-item" href="../fidel/admin.html">
-                <div class="adn66-menu-icon"><img src="../../icons/ADN66_fidelite.png" alt=""></div>
-                <div class="adn66-menu-text"><strong>Admin carte fidélité</strong><span>Clients, points et avantages</span></div>
-                <div class="adn66-menu-arrow">→</div>
-              </a>
-              <a class="adn66-menu-item" href="../status/">
-                <div class="adn66-menu-icon"><img src="../../icons/ADN66_statut.png" alt=""></div>
-                <div class="adn66-menu-text"><strong>Status</strong><span>Messages, annonces et états des sites</span></div>
-                <div class="adn66-menu-arrow">→</div>
-              </a>
-              <a class="adn66-menu-item" href="../twilio/">
-                <div class="adn66-menu-icon"><img src="../../icons/ADN66_twillio.png" alt=""></div>
-                <div class="adn66-menu-text"><strong>Twilio / Marketing SMS</strong><span>Campagnes, contacts et historique</span></div>
-                <div class="adn66-menu-arrow">→</div>
-              </a>
-              <a class="adn66-menu-item" href="../UBER/">
-                <div class="adn66-menu-icon"><img src="../../icons/ADN66_uber.png" alt=""></div>
-                <div class="adn66-menu-text"><strong>Enregistrement Uber Eats</strong><span>Preuve vidéo, GPS, audio et lien privé</span></div>
-                <div class="adn66-menu-arrow">→</div>
-              </a>
-            </div>
-          </nav>
-        </div>
+        <a class="shortcut-btn" href="./apps/apero/">
+          <div class="shortcut-head">
+            <div class="shortcut-icon"><img src="./icons/ADN66_calculatrice.png" alt="Calculateur" loading="lazy" /></div>
+            <div class="shortcut-rank">02</div>
+          </div>
+          <div>
+            <strong>Calculateur</strong>
+            <span>Calculs rapides et outils internes.</span>
+          </div>
+        </a>
 
-        <button id="logoutAdminBtn" class="lock-btn" type="button">Verrouiller</button>
+        <a class="shortcut-btn" href="./apps/gps/">
+          <div class="shortcut-head">
+            <div class="shortcut-icon"><img src="./icons/ADN66_GPS.png" alt="GPS prospection" loading="lazy" /></div>
+            <div class="shortcut-rank">03</div>
+          </div>
+          <div>
+            <strong>GPS prospection</strong>
+            <span>Carte, terrain et zones de prospection.</span>
+          </div>
+        </a>
+
+        <a class="shortcut-btn" href="./apps/stock/">
+          <div class="shortcut-head">
+            <div class="shortcut-icon"><img src="./icons/ADN66_stock.png" alt="Stock marchandise" loading="lazy" /></div>
+            <div class="shortcut-rank">04</div>
+          </div>
+          <div>
+            <strong>Stock marchandise</strong>
+            <span>Stock véhicule, local et disponibilité.</span>
+          </div>
+        </a>
+
+        <a class="shortcut-btn" href="./apps/fidel/admin.html">
+          <div class="shortcut-head">
+            <div class="shortcut-icon"><img src="./icons/ADN66_fidelite.png" alt="Admin carte fidélité" loading="lazy" /></div>
+            <div class="shortcut-rank">05</div>
+          </div>
+          <div>
+            <strong>Admin carte fidélité</strong>
+            <span>Clients, points, QR code et avantages.</span>
+          </div>
+        </a>
+
+        <a class="shortcut-btn" href="./apps/status/">
+          <div class="shortcut-head">
+            <div class="shortcut-icon"><img src="./icons/ADN66_statut.png" alt="Status" loading="lazy" /></div>
+            <div class="shortcut-rank">06</div>
+          </div>
+          <div>
+            <strong>Status</strong>
+            <span>Messages, annonces et états des sites.</span>
+          </div>
+        </a>
+
+        <a class="shortcut-btn" href="./apps/twilio/">
+          <div class="shortcut-head">
+            <div class="shortcut-icon"><img src="./icons/ADN66_twillio.png" alt="Twilio / Marketing SMS" loading="lazy" /></div>
+            <div class="shortcut-rank">07</div>
+          </div>
+          <div>
+            <strong>Twilio / Marketing SMS</strong>
+            <span>Campagnes, contacts et historique SMS.</span>
+          </div>
+        </a>
+
+        <a class="shortcut-btn" href="./apps/UBER/">
+          <div class="shortcut-head">
+            <div class="shortcut-icon"><img src="./icons/ADN66_uber.png" alt="Enregistrement Uber Eats" loading="lazy" /></div>
+            <div class="shortcut-rank">08</div>
+          </div>
+          <div>
+            <strong>Enregistrement Uber Eats</strong>
+            <span>Preuve vidéo, GPS, audio et lien privé.</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div class="adn-ai-alert-backdrop" id="adnAiAlertBackdrop" role="dialog" aria-modal="true" aria-labelledby="adnAiAlertTitle">
+    <div class="adn-ai-alert">
+      <div class="adn-ai-alert-head">
+        <h2 class="adn-ai-alert-title" id="adnAiAlertTitle">⚠️ Problème Agent IA Facebook</h2>
+        <button class="adn-ai-alert-close" type="button" id="adnAiAlertClose" aria-label="Fermer">×</button>
+      </div>
+
+      <p id="adnAiAlertIntro">Vérification de l’Agent IA Facebook.</p>
+
+      <div class="adn-ai-alert-list" id="adnAiAlertDetails">Diagnostic indisponible.</div>
+
+      <div class="adn-ai-alert-actions">
+        <a class="adn-ai-alert-primary" href="https://agent-ia.apero-nuit-du-66.workers.dev/admin" target="_blank" rel="noopener">
+          Ouvrir Agent IA
+        </a>
+        <a class="adn-ai-alert-secondary" href="https://agent-ia.apero-nuit-du-66.workers.dev/health" target="_blank" rel="noopener">
+          Voir diagnostic
+        </a>
+        <button class="adn-ai-alert-secondary" type="button" id="adnAiAlertIgnore">
+          Fermer
+        </button>
       </div>
     </div>
-  </header>
+  </div>
 
-  <nav class="main-tabs" aria-label="Sections principales">
-    <button class="tab active" type="button" data-main-tab="admin">Admin PUSH</button>
-    <button class="tab" type="button" data-main-tab="subscribe">Abonnement</button>
-  </nav>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function (error) {
+          console.warn("Service Worker non enregistré :", error);
+        });
+      });
+    }
+  </script>
 
-  <section class="main-panel active" data-main-panel="admin">
-    <nav class="admin-tabs" aria-label="Sections admin">
-      <button class="tab active" type="button" data-admin-tab="dashboard">Tableau</button>
-      <button class="tab" type="button" data-admin-tab="send">Envoyer</button>
-      <button class="tab" type="button" data-admin-tab="schedule">Programmer</button>
-      <button class="tab" type="button" data-admin-tab="reports">Rapports</button>
-      <button class="tab" type="button" data-admin-tab="history">Historique</button>
-    </nav>
+  <script>
+    (function () {
+      "use strict";
+      const HEALTH_URL = "https://agent-ia.apero-nuit-du-66.workers.dev/health";
+      const CHECK_TIMEOUT_MS = 8000;
+      const CHECK_INTERVAL_MS = 5 * 60 * 1000;
+      const MESSAGES = {
+        db_config: "Base D1 non configurée.",
+        diagnostic_unavailable: "Diagnostic temporairement indisponible. Ce n’est pas une panne de publication confirmée.",
+        monitor_pending: "Surveillance en cours d’initialisation. Attendre le prochain passage du CRON.",
+        openai_config: "Clé OpenAI non configurée.",
+        meta_config: "Configuration Meta/Facebook incomplète.",
+        r2_config: "Stockage des images R2 non configuré.",
+        public_url_config: "URL publique des images non configurée ou incorrecte.",
+        cron_unknown: "Dernier passage du CRON non vérifiable.",
+        cron_stale: "Le CRON n’a pas été exécuté depuis au moins 20 minutes.",
+        catalog_invalid: "Catalogue d’images non complet ou non validé.",
+        meta_unknown: "Dernière vérification Meta indisponible ou en attente.",
+        meta_invalid: "Facebook refuse l’accès à la page : vérifier le token et ses permissions.",
+        r2_unknown: "Dernier contrôle du stockage R2 indisponible ou en attente.",
+        r2_invalid: "Une image attendue est manquante ou a été modifiée dans R2.",
+        publication_uncertain: "Incident d’envoi Facebook : vérifier la publication avant toute relance.",
+        publication_failed: "Le dernier traitement de publication a échoué.",
+        publication_retry: "Une publication est en attente d’une nouvelle tentative.",
+        publication_missed: "Un créneau surveillé s’est terminé sans publication confirmée.",
+        calendar_missing: "Aucune prochaine publication prévue dans le calendrier.",
+        paused: "Les publications automatiques sont désactivées."
+      };
+      const backdrop = document.getElementById("adnAiAlertBackdrop");
+      const title = document.getElementById("adnAiAlertTitle");
+      const intro = document.getElementById("adnAiAlertIntro");
+      const detailsBox = document.getElementById("adnAiAlertDetails");
+      const closeBtn = document.getElementById("adnAiAlertClose");
+      const ignoreBtn = document.getElementById("adnAiAlertIgnore");
+      let inFlight = false, dismissed = "", currentSignature = "", lastCheck = 0;
+      if (!backdrop || !title || !intro || !detailsBox) return;
 
-    <section class="admin-panel active" data-admin-panel="dashboard">
-      <article class="card">
-        <div class="card-head">
-          <div><h2>Abonnés</h2><p>Actualisation automatique.</p></div>
-          <span id="statsUpdatedAt" class="pill">MAJ —</span>
-        </div>
-        <div class="grid three">
-          <div class="stat"><span>Total enregistré</span><strong id="statRegistered" class="primary">—</strong></div>
-          <div class="stat"><span>Actifs à cibler</span><strong id="statTotal" class="good">—</strong></div>
-          <div class="stat"><span>Inactifs</span><strong id="statInactive">—</strong></div>
-          <div class="stat"><span>Expirés détectés</span><strong id="statExpired" class="neutral">—</strong></div>
-          <div class="stat"><span>Désabonnés connus</span><strong id="statUnsubscribed">—</strong></div>
-          <div class="stat"><span>Inactifs sans motif connu</span><strong id="statUnknown">—</strong></div>
-        </div>
-        <p class="summary-note">Comptage des abonnements/appareils, pas des personnes uniques. Un actif n'est vérifié comme joignable qu'au moment de l'envoi.</p>
-        <h3 style="font-size:14px;margin:16px 0 8px">Abonnements actifs par cible</h3>
-        <div class="grid three">
-          <div class="stat"><span>Apéro</span><strong id="statApero">—</strong></div>
-          <div class="stat"><span>Catalan</span><strong id="statCatalan">—</strong></div>
-          <div class="stat"><span>X</span><strong id="statX">—</strong></div>
-        </div>
-        <div class="actions" style="margin-top:12px">
-          <button id="refreshStatsBtn" class="secondary-btn" type="button">Actualiser</button>
-          <button id="openReportsBtn" class="secondary-btn" type="button">Rapports d’envoi</button>
-          <button id="openHistoryBtn" class="secondary-btn" type="button">Historique abonnements</button>
-        </div>
-      </article>
-      <article class="card">
-        <div class="card-head"><div><h2>Dernière diffusion</h2><p>Bilan de la campagne la plus récente.</p></div></div>
-        <div id="dashboardLatestReport" class="empty-box">Aucune diffusion chargée.</div>
-      </article>
-    </section>
+      function hideAiAlert() {
+        backdrop.classList.remove("show");
+      }
+      function dismissAiAlert() {
+        dismissed = currentSignature;
+        hideAiAlert();
+      }
+      function render(state, codes, extraText) {
+        if (state === "healthy") {
+          currentSignature = "";
+          dismissed = "";
+          hideAiAlert();
+          return;
+        }
+        const signature = state + ":" + codes.slice().sort().join(",");
+        currentSignature = signature;
+        if (dismissed === signature) return;
+        // Réafficher seulement une situation nouvelle, puis se fermer dès le retour à la normale.
+        dismissed = "";
+        backdrop.dataset.severity = state === "error" ? "error" : "warning";
+        title.textContent = state === "error" ? "⚠️ Problème Agent IA Facebook"
+          : state === "paused" ? "ℹ️ Agent IA Facebook en pause" : "⚠️ Vérification Agent IA Facebook";
+        intro.textContent = state === "error" ? "Le diagnostic a détecté un problème qui nécessite ton attention."
+          : state === "paused" ? "L’automatisation est arrêtée. Aucune publication ne sera envoyée tant qu’elle reste désactivée."
+          : "Un contrôle est en attente ou temporairement indisponible. Cela ne signifie pas que les publications sont en panne.";
+        const lines = codes.map(code => MESSAGES[code] || "Un contrôle nécessite une vérification dans l’administration.");
+        if (extraText) lines.push(extraText);
+        detailsBox.textContent = lines.join("\n");
+        backdrop.classList.add("show");
+      }
+      if (closeBtn) closeBtn.addEventListener("click", dismissAiAlert);
+      if (ignoreBtn) ignoreBtn.addEventListener("click", dismissAiAlert);
+      backdrop.addEventListener("click", event => { if (event.target === backdrop) dismissAiAlert(); });
+      document.addEventListener("keydown", event => { if (event.key === "Escape" && backdrop.classList.contains("show")) dismissAiAlert(); });
 
-    <section class="admin-panel" data-admin-panel="send">
-      <article class="card">
-        <div class="card-head"><div><h2>Notification instantanée</h2><p>Message court, image optionnelle.</p></div></div>
-        <form id="sendForm" class="grid" novalidate>
-          <div class="grid two">
-            <label>Cible
-              <select id="target">
-                <option value="all">Tous les abonnés</option>
-                <option value="apero">Apéro de Nuit 66</option>
-                <option value="catalan">Apéro Catalan</option>
-                <option value="x">X — futur projet</option>
-              </select>
-            </label>
-            <label>Marque du clic
-              <select id="brandChoice">
-                <option value="apero">Apéro de Nuit 66</option>
-                <option value="catalan">Apéro Catalan</option>
-              </select>
-            </label>
-          </div>
-          <label>Icône
-            <select id="iconChoice">
-              <option value="auto">Automatique</option>
-              <option value="apero">Icône Apéro de Nuit 66</option>
-              <option value="catalan">Icône Apéro Catalan</option>
-            </select>
-          </label>
-          <div class="grid two">
-            <label>Titre
-              <input id="title" type="text" maxlength="80" value="Apéro de Nuit 66">
-            </label>
-            <label>Image promo
-              <select id="imageGallerySelect"><option value="">Aucune image</option></select>
-            </label>
-          </div>
-          <label>Message
-            <textarea id="body" maxlength="220">Service ouvert ce soir. Livraison de 19h à 6h.</textarea>
-          </label>
-          <input id="imageUrl" type="hidden" value="">
-          <div id="imagePreviewBox" class="image-preview" hidden>
-            <img id="imagePreview" alt="Aperçu image notification">
-            <div><strong>Image sélectionnée</strong></div>
-          </div>
-          <p id="imageGalleryStatus" class="mini-status" role="status">—</p>
-          <div class="actions">
-            <button class="primary-btn" type="submit">Envoyer maintenant</button>
-            <button id="refreshImageGallery" class="secondary-btn" type="button">Recharger images</button>
-          </div>
-          <progress id="dispatchProgress" max="1" value="0" style="width:100%" hidden></progress>
-          <p id="dispatchStatus" class="mini-status" role="status" aria-live="polite">Aucune diffusion suivie.</p>
-          <div id="sendLatestReport"></div>
-        </form>
-      </article>
-    </section>
+      async function fetchHealth() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), CHECK_TIMEOUT_MS);
+        try {
+          const response = await fetch(HEALTH_URL, {
+            method: "GET", mode: "cors", credentials: "omit", cache: "no-store", signal: controller.signal
+          });
+          const data = await response.json();
+          if (!data || data.schema !== 1 || !["healthy", "warning", "error", "paused"].includes(data.state)
+              || !Array.isArray(data.issues) || data.issues.length > 30
+              || !data.issues.every(code => typeof code === "string" && Object.prototype.hasOwnProperty.call(MESSAGES, code))
+              || (data.state === "healthy" ? data.ok !== true || data.issues.length !== 0 : data.ok !== false || data.issues.length === 0)
+              || (!response.ok && data.state === "healthy")) {
+            throw new Error("Diagnostic incompatible");
+          }
+          return data;
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      async function checkAgentIaStatus() {
+        if (inFlight) return;
+        inFlight = true;
+        lastCheck = Date.now();
+        try {
+          let result;
+          try { result = await fetchHealth(); }
+          catch {
+            // Une deuxième tentative évite les alertes sur un simple changement de réseau.
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            result = await fetchHealth();
+          }
+          render(result.state, result.issues);
+        } catch {
+          render("warning", ["diagnostic_unavailable"], "Vérifie la connexion ou ouvre l’administration pour contrôler l’état réel.");
+        } finally { inFlight = false; }
+      }
+      window.addEventListener("load", () => {
+        setTimeout(checkAgentIaStatus, 1200);
+        setInterval(() => { if (!document.hidden) checkAgentIaStatus(); }, CHECK_INTERVAL_MS);
+      });
+      window.addEventListener("online", checkAgentIaStatus);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && Date.now() - lastCheck >= 30000) checkAgentIaStatus();
+      });
+    })();
+  </script>
 
-    <section class="admin-panel" data-admin-panel="schedule">
-      <article class="card">
-        <div class="card-head"><div><h2>Programmation</h2><p>Jours et heures hebdomadaires.</p></div><span id="scheduleStateText" class="pill">Programmation désactivée</span></div>
-        <form id="scheduleForm" class="grid" novalidate>
-          <label class="switch"><span>Activer la programmation</span><input id="scheduleEnabled" type="checkbox"></label>
-          <div id="scheduleSlots" class="grid"></div>
-          <div class="actions">
-            <button id="addScheduleSlot" class="secondary-btn" type="button">Ajouter un horaire</button>
-            <button class="primary-btn" type="submit">Enregistrer</button>
-          </div>
-        </form>
-      </article>
-    </section>
-
-    <section class="admin-panel" data-admin-panel="reports">
-      <article class="card">
-        <div class="card-head"><div><h2>Rapports d’envoi</h2><p>Diffusions manuelles et automatiques.</p></div>
-          <button id="refreshReportsBtn" class="secondary-btn" type="button">Actualiser</button>
-        </div>
-        <p id="reportsStatus" class="mini-status" role="status">Chargement…</p>
-        <div id="reportsList" class="report-list"><div class="empty-box">Aucun rapport chargé.</div></div>
-        <button id="moreReportsBtn" class="secondary-btn" style="width:100%" type="button" hidden>Charger les rapports précédents</button>
-      </article>
-    </section>
-
-    <section class="admin-panel" data-admin-panel="history">
-      <article class="card">
-        <div class="card-head">
-          <div><h2>Historique abonnements</h2><p>Jour, date, heure, cible et appareil.</p></div>
-          <button id="refreshHistoryBtn" class="secondary-btn" type="button">Actualiser</button>
-        </div>
-        <p id="historyStatus" class="mini-status">Chargement…</p>
-        <div id="historyList" class="history-list" style="margin-top:12px"><div class="empty-box">Aucun historique chargé.</div></div>
-      </article>
-    </section>
-
-    <p id="adminStatus" class="status">Admin prêt.</p>
-  </section>
-
-  <section class="main-panel" data-main-panel="subscribe">
-    <article class="card subscribe-compact">
-      <h2 class="big-title">Alertes</h2>
-      <div class="grid">
-        <label>Site
-          <select id="targetSelect">
-            <option value="apero">Apéro de Nuit 66</option>
-            <option value="catalan">Apéro Catalan</option>
-            <option value="x">X — futur projet</option>
-          </select>
-        </label>
-        <button id="subscribeBtn" class="primary-btn" type="button" data-push-subscribe>Activer les alertes</button>
-        <button id="unsubscribeBtn" class="ghost-btn" type="button" data-push-unsubscribe>Désactiver</button>
-        <p id="status" class="status">Prêt.</p>
-      </div>
-    </article>
-  </section>
-</div>
-
-<script>
-(function(){
-  const buttons = document.querySelectorAll('[data-main-tab]');
-  const panels = document.querySelectorAll('[data-main-panel]');
-  function setMainTab(name){
-    buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.mainTab === name));
-    panels.forEach(panel => panel.classList.toggle('active', panel.dataset.mainPanel === name));
-  }
-  buttons.forEach(btn => btn.addEventListener('click', () => setMainTab(btn.dataset.mainTab)));
-  setMainTab('admin');
-})();
-</script>
-
-<script>
-(function(){
-  const btn = document.getElementById('adn66TopMenuBtn');
-  const panel = document.getElementById('adn66TopMenu');
-  if(!btn || !panel) return;
-
-  function closeMenu(){
-    panel.classList.remove('is-open');
-    btn.setAttribute('aria-expanded', 'false');
-  }
-
-  function toggleMenu(){
-    const open = panel.classList.toggle('is-open');
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  }
-
-  btn.addEventListener('click', function(e){
-    e.stopPropagation();
-    toggleMenu();
-  });
-
-  panel.addEventListener('click', function(e){
-    e.stopPropagation();
-  });
-
-  document.addEventListener('click', closeMenu);
-  document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape') closeMenu();
-  });
-})();
-</script>
-
-<script src="./config.js"></script>
-<script type="module" src="./app.js?v=adn66-refonte-20260608"></script>
-<script type="module" src="./admin.js?v=adn66-rapports-20261228"></script>
-<script src="./admin-gate.js?v=adn66-refonte-20260608"></script>
+  <script src="./admin-gate.js"></script>
 </body>
 </html>
