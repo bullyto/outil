@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "local",
-  "updatedAt": "2026-12-29T15:18:50.223Z",
+  "updatedAt": "2026-12-29T20:27:39.862Z",
   "items": [
     {
       "id": "cacahuette",
@@ -9,7 +9,7 @@
     },
     {
       "id": "bretzel",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "curly",
@@ -21,7 +21,7 @@
     },
     {
       "id": "monster_munch",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "dragibus",
