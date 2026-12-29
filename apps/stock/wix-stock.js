@@ -1,117 +1,68 @@
-/* ADN66 V2.1 — reconnaissance automatique et confirmation par relecture Wix. */
-(() => {
-  'use strict';
-  const key='adn66_wix_stock_source_v1',names={vehicle:'Véhicule',local:'Local',both:'Véhicule + local'};
-  const card=document.createElement('section');card.className='card wix-card';
-  card.innerHTML='<div class="cardBd"><div class="toolbar"><label for="wixSource">Stock envoyé à Wix</label><select class="search" id="wixSource"><option value="vehicle">Véhicule</option><option value="local">Local</option><option value="both">Véhicule + local</option></select><button class="btn" id="wixSettings" type="button">Produits Wix</button></div><p id="wixStatus" role="status">Reconnaissance des produits Wix au démarrage…</p><p id="wixChoiceStatus">Choix mémorisé sur cet appareil.</p></div>';
-  document.querySelector('main').prepend(card);
-  const source=document.getElementById('wixSource'),status=document.getElementById('wixStatus');
-  try{const saved=localStorage.getItem(key);source.value=Object.hasOwn(names,saved)?saved:'vehicle';localStorage.setItem(key,source.value);}catch{}
-  source.addEventListener('change',()=>{try{localStorage.setItem(key,source.value);document.getElementById('wixChoiceStatus').textContent='Choix enregistré : '+names[source.value]+'.';}catch{document.getElementById('wixChoiceStatus').textContent='Ce navigateur ne permet pas de mémoriser le choix.';}});
-  const settings=document.createElement('dialog');settings.id='wixSettingsDialog';settings.className='wix-dialog';
-  settings.innerHTML='<form method="dialog" class="wix-dialog-head"><h2>Vérifier les produits Wix</h2><button class="btn" aria-label="Fermer les associations">Fermer</button></form><p>Les références certaines sont reconnues automatiquement. Vérifie ici les produits restants, leur contenance et leur variante.</p><div id="wixMappings"></div><p id="wixConfigStatus" role="status"></p><button class="btn primary" id="wixSaveMappings" type="button">Enregistrer</button>';
-  document.body.append(settings);
-  const review=document.createElement('dialog');review.id='wixReviewDialog';review.className='wix-dialog';
-  review.innerHTML='<h2>Publier les quantités modifiées</h2><p id="wixReviewSummary"></p><div class="wix-table-wrap"><table><thead><tr><th>Article modifié</th><th>Actuel Wix</th><th>À envoyer</th></tr></thead><tbody id="wixReviewRows"></tbody></table></div><div class="modalActions"><button class="btn" id="wixCancel" type="button">Annuler</button><button class="btn primary" id="wixConfirm" type="button">Publier ces modifications</button></div>';
-  document.body.append(review);
-  let latest=null,autoPending=null;
-  async function api(action,body={}){
-    const pin=getPublishKey();if(!pin)throw new Error('Renseigne ton mot de passe de publication en haut à droite.');
-    const response=await fetch(STOCK_WORKER_URL+'/api/stock/'+action,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({...body,pin})});
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok||data.ok!==true){const error=new Error((data.message||data.error||'Réponse du serveur illisible.')+(data.published?.length?' Stocks enregistrés dans l’outil ; envoi Wix non terminé.':''));error.data=data;throw error;}
-    return data;
+/* ADN66 V3 — Wix maître, aucune association manuelle. */
+(()=>{'use strict';
+ const SOURCE_KEY='adn66_wix_stock_source_v1',PENDING_KEY='adn66_stock_publish_v3',names={vehicle:'Véhicule',local:'Local',both:'Véhicule + local'};
+ const card=document.createElement('section');card.className='card wix-card';
+ card.innerHTML='<div class="cardBd"><div class="toolbar"><label for="wixSource">Stock envoyé à Wix</label><select class="search" id="wixSource"><option value="vehicle">Véhicule</option><option value="local">Local</option><option value="both">Véhicule + local</option></select></div><p id="wixStatus" role="status">Chargement du stock Wix…</p><p id="wixChoiceStatus">Choix mémorisé sur cet appareil.</p><button class="btn" id="wixRecover" type="button" hidden>Reprendre depuis le stock Wix</button></div>';
+ document.querySelector('main').prepend(card);
+ const source=document.getElementById('wixSource'),status=document.getElementById('wixStatus'),recoverButton=document.getElementById('wixRecover');
+ try{const saved=localStorage.getItem(SOURCE_KEY);source.value=Object.hasOwn(names,saved)?saved:'both';localStorage.setItem(SOURCE_KEY,source.value);}catch{}
+ source.addEventListener('change',()=>{try{localStorage.setItem(SOURCE_KEY,source.value);document.getElementById('wixChoiceStatus').textContent='Choix enregistré : '+names[source.value]+'.';}catch{document.getElementById('wixChoiceStatus').textContent='Stockage local indisponible.';}});
+ const review=document.createElement('dialog');review.id='wixReviewDialog';review.className='wix-dialog';
+ review.innerHTML='<h2>Publier les quantités modifiées</h2><p id="wixReviewSummary"></p><div class="wix-table-wrap"><table><thead><tr><th>Article de l’outil → Wix</th><th>Actuel Wix</th><th>À envoyer</th></tr></thead><tbody id="wixReviewRows"></tbody></table></div><div class="modalActions"><button class="btn" id="wixCancel" type="button">Annuler</button><button class="btn primary" id="wixConfirm" type="button">Publier ces modifications</button></div>';
+ document.body.append(review);
+ let latest=window.lastWixView||null,refreshing=null,stickyResult=false;
+ window.wixBadge=id=>{const row=latest?.wix?.find(r=>r.id===id);return '<p class="wixQty'+(latest?.stale?' stale':'')+'" data-wix-id="'+esc(id)+'">Wix : '+(row?.quantity===null||row?.quantity===undefined?'—':esc(row.quantity))+(row?.issue?' · '+esc(row.issue):'')+'</p>';};
+ function freshness(data){if(!data.checkedAt)return 'Stock Wix non chargé.';return (data.stale?'Dernière lecture conservée : ':'Synchronisé avec Wix à ')+new Date(data.checkedAt).toLocaleTimeString('fr-FR')+(data.stale?' — '+(data.message||'actualisation indisponible'):'.');}
+ window.applyWixView=data=>{latest=data;if(!stickyResult||data.stale)status.textContent=freshness(data);};
+ window.wixLoadError=error=>{if(latest)latest={...latest,stale:true,message:error.message};status.textContent='Actualisation Wix impossible : '+error.message;};
+ if(latest)window.applyWixView(latest);renderAll();
+ async function api(action,body={}){
+  const pin=getPublishKey();if(!pin)throw new Error('Renseigne ton mot de passe de publication.');
+  const r=await fetch(STOCK_WORKER_URL+'/api/stock/'+action,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({...body,pin})});
+  const data=await r.json().catch(()=>({}));if(!r.ok||data.ok!==true){const error=new Error(data.message||'Réponse du serveur illisible.');error.data=data;throw error;}return data;
+ }
+ function acknowledge(delta,ids){for(const scope of ['vehicle','local'])for(const item of delta[scope]||[]){if(ids&&!ids.has(item.id))continue;state.baseline[scope][item.id]=item.qty;if(qty(scope,item.id)===item.qty)(scope==='vehicle'?state.dirtyVehicle:state.dirtyLocal).delete(item.id);}persistLocal();}
+ function applyData(data){if(!data)return;window.applyWixView(data);mergeRemote('vehicle',data.vehicle);mergeRemote('local',data.local);persistLocal();renderAll();}
+ function showResult(result){stickyResult=true;status.textContent=result.message||'Publication traitée.';if(result.warning)status.append(document.createTextNode(' '+result.warning));for(const row of result.results||[]){if(!row.productUrl)continue;let url;try{url=new URL(row.productUrl);}catch{continue;}if(url.protocol!=='https:')continue;const a=document.createElement('a');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Voir '+row.name+' sur '+url.hostname;status.append(document.createElement('br'),a);}}
+ function pending(){try{return JSON.parse(localStorage.getItem(PENDING_KEY)||'null');}catch{return null;}}
+ async function resolvePending(){
+  const p=pending();if(!p)return;
+  try{const d=await api('wix/result',{protocol:3,previewId:p.body.previewId});
+   if(d.state==='preview'){localStorage.removeItem(PENDING_KEY);recoverButton.hidden=true;return;}
+   if(d.result){const r=d.result;acknowledge(p.delta,new Set(r.handledIds||[]));applyData(r.data);showResult(r);}
+   if(['applied','partial'].includes(d.state)){localStorage.removeItem(PENDING_KEY);recoverButton.hidden=true;}
+   else{status.append(document.createTextNode(' Envoi interrompu ou incertain : aucun renvoi automatique.'));recoverButton.hidden=d.state==='applying';}
+  }catch(error){status.textContent='Vérification de la dernière publication : '+error.message;}
+ }
+ async function refreshNow(){if(refreshing)return refreshing;if(publicationInProgress||review.open)return null;refreshing=(async()=>{if(!pending())stickyResult=false;const d=await reloadAll(true);if(!d)return null;if(pending())await resolvePending();return d;})();try{return await refreshing;}finally{refreshing=null;}}
+ recoverButton.addEventListener('click',async()=>{const p=pending();if(!p)return;if(!confirm('Recharger les quantités réellement présentes dans Wix et abandonner les ajustements de cet envoi incertain ? Les autres modifications restent conservées.'))return;
+  const data=await workerLoad();if(data.stale){status.textContent='Lecture Wix indisponible. Réessayer plus tard.';return;}
+  for(const scope of ['vehicle','local'])for(const e of p.delta[scope]||[]){const row=data[scope].items.find(i=>i.id===e.id);state[scope][e.id]=row.qty;state.baseline[scope][e.id]=row.qty;(scope==='vehicle'?state.dirtyVehicle:state.dirtyLocal).delete(e.id);}
+  localStorage.removeItem(PENDING_KEY);recoverButton.hidden=true;stickyResult=false;applyData(data);status.textContent='Stock Wix rechargé. Aucun nouvel envoi effectué.';
+ });
+ function confirmPlan(data){document.getElementById('wixReviewSummary').textContent=names[data.source]+' : '+data.plan.length+' article(s) concerné(s) sur Wix.'+(data.physicalOnly?.length?' '+data.physicalOnly.length+' article(s) enregistré(s) uniquement dans le stock physique.':'');
+  document.getElementById('wixReviewRows').innerHTML=data.plan.map(p=>'<tr><td>'+esc(p.localName)+' → '+esc(p.name)+'</td><td>'+(p.before===null?'Sans compteur':esc(p.before))+'</td><td><strong>'+esc(p.after)+'</strong></td></tr>').join('');
+  return new Promise(resolve=>{let accepted=false;const yes=()=>{accepted=true;review.close();},no=()=>review.close(),closed=()=>{document.getElementById('wixConfirm').removeEventListener('click',yes);document.getElementById('wixCancel').removeEventListener('click',no);review.removeEventListener('close',closed);resolve(accepted);};document.getElementById('wixConfirm').addEventListener('click',yes);document.getElementById('wixCancel').addEventListener('click',no);review.addEventListener('close',closed);review.showModal();});
+ }
+ workerPublish=async function(scope){
+  await stockReady;if(pending()){await resolvePending();if(pending())throw new Error('La dernière publication doit être vérifiée avant un nouvel envoi.');}
+  const loaded=await reloadAll(true);if(!loaded||loaded.stale)throw new Error('Lecture Wix récente indisponible. Les modifications restent conservées.');
+  const delta={vehicle:[],local:[]};for(const part of ['vehicle','local'])if(scope===part||scope==='all')for(const id of part==='vehicle'?state.dirtyVehicle:state.dirtyLocal){const before=state.baseline[part][id],value=qty(part,id);if(!Number.isSafeInteger(before))throw new Error('Recharger le stock Wix.');if(value!==before)delta[part].push({id,before,qty:value});}
+  if(!delta.vehicle.length&&!delta.local.length){status.textContent='Aucune quantité modifiée à publier.';toast(status.textContent);return null;}
+  const body={protocol:3,scope,wixSource:source.value,changes:delta};
+  try{
+   const plan=await api('wix/preview',body);hidePublishLoading();if(!await confirmPlan(plan)){status.textContent='Publication annulée. Modifications conservées.';return null;}
+   const request={...body,previewId:plan.previewId};localStorage.setItem(PENDING_KEY,JSON.stringify({body:request,delta}));showPublishLoading('Publication','Envoi puis relecture du stock dans Wix…');
+   const result=await api('publish',request);acknowledge(delta,new Set(result.handledIds));applyData(result.data);localStorage.removeItem(PENDING_KEY);showResult(result);return {ok:true,wix:result};
+  }catch(error){
+   if(error.data?.handledIds){acknowledge(delta,new Set(error.data.handledIds));applyData(error.data.data);showResult(error.data);await resolvePending();}
+   else{if(error.data?.data)applyData(error.data.data);status.textContent=error.message;}
+   throw error;
   }
-  async function automatic(){
-    if(autoPending)return autoPending;
-    if(!getPublishKey()){status.textContent='Renseigne ton mot de passe de publication en haut à droite pour charger Wix.';return null;}
-    autoPending=(async()=>{
-      status.textContent='Reconnaissance des produits Wix…';
-      const descriptors=products.map(p=>({id:p.id,name:p.name}));
-      let data;
-      for(let attempt=0;attempt<2;attempt++){
-        try{data=await api('wix/auto',{products:descriptors});break;}
-        catch(error){if(attempt||!/en cours/.test(error.message))throw error;await new Promise(resolve=>setTimeout(resolve,2000));}
-      }
-      if(!Array.isArray(data?.items)||!Array.isArray(data.mappings)||!Array.isArray(data.unresolved))throw new Error('Liste Wix invalide.');
-      latest=data;status.textContent=data.recognized+' produit(s) reconnu(s)'+(data.unresolved.length?' ; '+data.unresolved.length+' référence(s) à vérifier si tu les modifies.':'.');
-      document.getElementById('wixSettings').textContent=data.unresolved.length?'Vérifier '+data.unresolved.length+' produits':'Produits Wix';
-      return data;
-    })();
-    try{return await autoPending;}finally{autoPending=null;}
-  }
-  document.getElementById('wixSettings').addEventListener('click',async()=>{
-    if(!getPublishKey()){openPublishSheet();return;}
-    settings.showModal();document.getElementById('wixMappings').textContent='Chargement…';document.getElementById('wixSaveMappings').disabled=true;
-    try{
-      const data=await automatic(),byLocal=new Map(data.mappings.map(m=>[m.localId,m.inventoryId]));
-      const missing=new Set(data.unresolved.map(p=>p.id));
-      const ordered=[...products].sort((a,b)=>Number(missing.has(b.id))-Number(missing.has(a.id)));
-      document.getElementById('wixMappings').innerHTML=ordered.map(p=>'<label class="wix-map-row"><span>'+esc(p.name)+'</span><select data-wix-local="'+esc(p.id)+'"><option value="">Référence Wix à vérifier</option>'+data.items.map(item=>'<option value="'+esc(item.inventoryId)+'"'+(item.preorder?' disabled':'')+'>'+esc(item.name+(item.variant?' — '+item.variant:'')+(item.preorder?' (précommande)':''))+'</option>').join('')+'</select></label>').join('');
-      for(const select of settings.querySelectorAll('[data-wix-local]'))select.value=byLocal.get(select.dataset.wixLocal)||'';
-      document.getElementById('wixSaveMappings').disabled=false;
-    }catch(error){document.getElementById('wixMappings').textContent=error.message;}
-  });
-  document.getElementById('wixSaveMappings').addEventListener('click',async()=>{
-    const button=document.getElementById('wixSaveMappings'),info=document.getElementById('wixConfigStatus');button.disabled=true;
-    try{
-      const mappings=[...settings.querySelectorAll('[data-wix-local]')].filter(s=>s.value).map(s=>({localId:s.dataset.wixLocal,inventoryId:s.value}));
-      if(new Set(mappings.map(m=>m.inventoryId)).size!==mappings.length)throw new Error('Un même produit Wix est sélectionné plusieurs fois.');
-      await api('wix/config',{mappings});await automatic();info.textContent='Correspondances enregistrées.';
-    }catch(error){info.textContent=error.message;}finally{button.disabled=false;}
-  });
-  function confirmPlan(data){
-    document.getElementById('wixReviewSummary').textContent=names[data.source]+' : '+data.plan.length+' article(s) modifié(s) concerné(s) sur Wix.';
-    document.getElementById('wixReviewRows').innerHTML=data.plan.map(p=>'<tr><td>'+esc(p.name)+'</td><td>'+(p.before===null?'Sans compteur':esc(p.before))+'</td><td><strong>'+esc(p.after)+'</strong></td></tr>').join('');
-    return new Promise(resolve=>{
-      let accepted=false;const yes=()=>{accepted=true;review.close();},no=()=>review.close();
-      const closed=()=>{document.getElementById('wixConfirm').removeEventListener('click',yes);document.getElementById('wixCancel').removeEventListener('click',no);review.removeEventListener('close',closed);resolve(accepted);};
-      document.getElementById('wixConfirm').addEventListener('click',yes);document.getElementById('wixCancel').addEventListener('click',no);review.addEventListener('close',closed);review.showModal();
-    });
-  }
-  function acknowledge(delta,onlyIds){
-    for(const scope of ['vehicle','local'])for(const item of delta[scope]){
-      if(onlyIds&&!onlyIds.has(item.id))continue;
-      state.baseline[scope][item.id]=item.qty;
-      if(qty(scope,item.id)===item.qty)(scope==='vehicle'?state.dirtyVehicle:state.dirtyLocal).delete(item.id);
-    }
-    persistLocal();renderAll();
-  }
-  function showResult(wix,message){
-    status.textContent=message||wix?.message||'Stocks enregistrés.';
-    if(wix?.warning)status.append(document.createTextNode(' '+wix.warning));
-    const urls=new Set();
-    for(const row of wix?.results||[]){
-      if(!row.productUrl||urls.has(row.productUrl))continue;
-      let url;try{url=new URL(row.productUrl);}catch{continue;}if(url.protocol!=='https:')continue;urls.add(row.productUrl);
-      const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
-      link.textContent='Voir '+row.name+' sur '+url.hostname;status.append(document.createElement('br'),link);
-    }
-  }
-  workerPublish=async function(scope){
-    await stockReady;
-    const delta={vehicle:[],local:[]};
-    for(const part of ['vehicle','local'])if(scope===part||scope==='all')for(const id of part==='vehicle'?state.dirtyVehicle:state.dirtyLocal){
-      const before=state.baseline[part][id],value=qty(part,id);
-      if(!Number.isSafeInteger(before))throw new Error('Recharger les stocks avant publication.');
-      if(value!==before)delta[part].push({id,before,qty:value});
-    }
-    if(!delta.vehicle.length&&!delta.local.length){status.textContent='Aucune quantité modifiée à publier.';toast(status.textContent);return null;}
-    if(!getPublishKey()){openPublishSheet();toast('Mot de passe obligatoire.');return null;}
-    const body={protocol:2,scope,wixSource:source.value,changes:delta};
-    try{
-      if(!latest)await automatic();
-      const plan=await api('wix/preview',body);hidePublishLoading();
-      if(!await confirmPlan(plan)){status.textContent='Publication annulée. Modifications conservées.';return null;}
-      showPublishLoading('Publication','Envoi puis relecture du stock dans Wix…');
-      const result=await api('publish',{...body,previewId:plan.previewId});acknowledge(delta);
-      showResult(result.wix,result.wix?.message||'Stocks enregistrés ; aucun article modifié dans le stock sélectionné pour Wix.');return result;
-    }catch(error){
-      if(error.data?.wix?.results)acknowledge(delta,new Set(error.data.wix.results.filter(r=>r.ok).map(r=>r.localId)));
-      showResult(error.data?.wix,error.message);throw error;
-    }
-  };
-  const originalSetKey=setPublishKey;
-  setPublishKey=function(value){originalSetKey(value);automatic().catch(error=>{status.textContent=error.message;});};
-  automatic().catch(error=>{status.textContent=error.message;});
+ };
+ const setKey=setPublishKey;setPublishKey=function(value){setKey(value);refreshNow().catch(error=>window.wixLoadError(error));};
+ stockReady.finally(()=>{if(!getPublishKey())status.textContent='Renseigne ton mot de passe de publication pour actualiser Wix.';else resolvePending().catch(error=>window.wixLoadError(error));});
+ setInterval(()=>{if(document.visibilityState==='visible')refreshNow().catch(error=>window.wixLoadError(error));},15000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshNow().catch(error=>window.wixLoadError(error));});
+ window.addEventListener('online',()=>refreshNow().catch(error=>window.wixLoadError(error)));
 })();
