@@ -1,11 +1,11 @@
 {
   "version": 1,
   "scope": "local",
-  "updatedAt": "2026-06-05T03:45:47.123Z",
+  "updatedAt": "2026-12-29T04:48:13.983Z",
   "items": [
     {
       "id": "cacahuette",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "bretzel",
@@ -21,7 +21,7 @@
     },
     {
       "id": "monster_munch",
-      "qty": 0
+      "qty": 1
     },
     {
       "id": "dragibus",
