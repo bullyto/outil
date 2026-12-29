@@ -1,4 +1,4 @@
-const CACHE='adn66-stock-wix-v1';
+const CACHE='adn66-stock-wix-v2';
 const FILES=['./','./index.html','./manifest.webmanifest','./wix-stock.js','./wix-stock.css','./assets/placeholder.svg','./assets/camera-beta.svg'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('adn66-stock-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
