@@ -1,11 +1,11 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T20:38:51.358Z",
+  "updatedAt": "2026-12-29T20:40:40.595Z",
   "items": [
     {
       "id": "cacahuette",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "bretzel",
