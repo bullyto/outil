@@ -173,6 +173,7 @@ main{max-width:1120px;margin:0 auto;padding:14px}.panel{display:none}.panel.acti
 }
 
 </style>
+<link rel="stylesheet" href="./wix-stock.css">
 </head>
 <body>
 <header class="header">
@@ -486,7 +487,10 @@ async function workerPublish(scope){
   return j;
 }
 
+let publicationInProgress=false;
 async function publish(scope){
+  if(publicationInProgress)return;
+  publicationInProgress=true;
   try{
     const label = scope==='all' ? 'Publication complète' : (scope==='vehicle' ? 'Publication véhicule' : 'Publication local');
     showPublishLoading(label, 'Envoi vers le Worker Cloudflare, puis écriture du fichier JSON GitHub...');
@@ -498,14 +502,14 @@ async function publish(scope){
     addHistory('Publication Cloudflare', scope==='all'?'Véhicule + local publiés via Worker.':(scope==='vehicle'?'Véhicule publié via Worker.':'Local publié via Worker.'));
     renderAll();
     hidePublishLoading();
-    toast('Publié via Cloudflare ✅');
+    toast(result.wix?.source ? (result.wix.warning ? 'Wix envoyé ; actualisation de la boutique à vérifier.' : 'Stocks publiés : outil, Wix et boutique ✅') : 'Publié via Cloudflare ✅');
   }catch(e){
     hidePublishLoading();
     console.error(e);
     const msg = String(e.message || e);
     if(msg.includes('PIN_INVALID') || msg.includes('401')) openPublishSheet();
     toast('Erreur publication : '+msg);
-  }
+  }finally{publicationInProgress=false;}
 }
 document.addEventListener('click',e=>{const tab=e.target.closest('.tab');if(tab){$all('.tab').forEach(b=>b.classList.remove('active'));$all('.panel').forEach(p=>p.classList.remove('active'));tab.classList.add('active');$('#'+tab.dataset.tab).classList.add('active')}const q=e.target.closest('.qtyBtn');if(q){setQty(q.dataset.scope,q.dataset.id,qty(q.dataset.scope,q.dataset.id)+Number(q.dataset.delta||0))}const pub=e.target.closest('[data-publish]');if(pub)publish(pub.dataset.publish)})
 $('#searchVehicule').addEventListener('input',()=>renderProductGrid('vehicleProducts','vehicle',$('#searchVehicule').value));$('#searchLocal').addEventListener('input',()=>renderProductGrid('localProducts','local',$('#searchLocal').value));$('#searchOverview').addEventListener('input',renderOverview);$('#reloadAll').addEventListener('click',reloadAll);$('#reloadAll2').addEventListener('click',reloadAll);$('#openPublishSettings').addEventListener('click',openPublishSheet);$('#closePublish').addEventListener('click',closePublishSheet);$('#savePublishKey').addEventListener('click',()=>{setPublishKey($('#publishKey').value);closePublishSheet();toast('Clé enregistrée ✅')});$('#clearPublishKey').addEventListener('click',()=>{localStorage.removeItem(KEY_STORE);$('#publishKey').value='';toast('Clé effacée.')});$('#clearHistory').addEventListener('click',()=>{if(confirm('Vider l’historique ?')){state.history=[];localStorage.setItem('adn66_stock_history_v2','[]');renderHistory()}})
@@ -521,5 +525,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHistoryDetail()
 
 loadLocalWork();reloadAll().finally(()=>renderAll());if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
+<script src="./wix-stock.js"></script>
 </body>
 </html>
