@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "local",
-  "updatedAt": "2026-12-29T04:48:13.983Z",
+  "updatedAt": "2026-12-29T04:51:10.254Z",
   "items": [
     {
       "id": "cacahuette",
@@ -29,7 +29,7 @@
     },
     {
       "id": "fraise_tagada",
-      "qty": 0
+      "qty": 3
     },
     {
       "id": "poliakov",
