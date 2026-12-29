@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T20:27:39.862Z",
+  "updatedAt": "2026-12-29T20:38:51.358Z",
   "items": [
     {
       "id": "cacahuette",
@@ -105,7 +105,7 @@
     },
     {
       "id": "gibsons_gin",
-      "qty": 3
+      "qty": 0
     },
     {
       "id": "gordons_gin",
@@ -149,7 +149,7 @@
     },
     {
       "id": "perrier",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "perrier_citron",
