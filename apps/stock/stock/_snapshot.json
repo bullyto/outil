@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T20:42:05.190Z",
+  "updatedAt": "2026-12-29T20:42:58.087Z",
   "items": [
     {
       "id": "cacahuette",
@@ -33,11 +33,11 @@
     },
     {
       "id": "poliakov",
-      "qty": 0
+      "qty": 10
     },
     {
       "id": "absolut",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "ciroc_classic",
