@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T14:39:12.665Z",
+  "updatedAt": "2026-12-29T14:41:27.242Z",
   "items": [
     {
       "id": "cacahuette",
@@ -29,7 +29,7 @@
     },
     {
       "id": "fraise_tagada",
-      "qty": 4
+      "qty": 5
     },
     {
       "id": "poliakov",
