@@ -1,4 +1,4 @@
-/* ADN66 V2 — reconnaissance automatique et envoi des seuls articles modifiés. */
+/* ADN66 V2.1 — reconnaissance automatique et confirmation par relecture Wix. */
 (() => {
   'use strict';
   const key='adn66_wix_stock_source_v1',names={vehicle:'Véhicule',local:'Local',both:'Véhicule + local'};
@@ -77,6 +77,17 @@
     }
     persistLocal();renderAll();
   }
+  function showResult(wix,message){
+    status.textContent=message||wix?.message||'Stocks enregistrés.';
+    if(wix?.warning)status.append(document.createTextNode(' '+wix.warning));
+    const urls=new Set();
+    for(const row of wix?.results||[]){
+      if(!row.productUrl||urls.has(row.productUrl))continue;
+      let url;try{url=new URL(row.productUrl);}catch{continue;}if(url.protocol!=='https:')continue;urls.add(row.productUrl);
+      const link=document.createElement('a');link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+      link.textContent='Voir '+row.name+' sur '+url.hostname;status.append(document.createElement('br'),link);
+    }
+  }
   workerPublish=async function(scope){
     await stockReady;
     const delta={vehicle:[],local:[]};
@@ -92,12 +103,12 @@
       if(!latest)await automatic();
       const plan=await api('wix/preview',body);hidePublishLoading();
       if(!await confirmPlan(plan)){status.textContent='Publication annulée. Modifications conservées.';return null;}
-      showPublishLoading('Publication','Envoi des seules quantités modifiées…');
+      showPublishLoading('Publication','Envoi puis relecture du stock dans Wix…');
       const result=await api('publish',{...body,previewId:plan.previewId});acknowledge(delta);
-      status.textContent=result.wix.warning||(result.wix.changed?result.wix.changed+' article(s) mis à jour sur Wix.':'Stocks enregistrés ; aucun article modifié dans le stock sélectionné pour Wix.');return result;
+      showResult(result.wix,result.wix?.message||'Stocks enregistrés ; aucun article modifié dans le stock sélectionné pour Wix.');return result;
     }catch(error){
       if(error.data?.wix?.results)acknowledge(delta,new Set(error.data.wix.results.filter(r=>r.ok).map(r=>r.localId)));
-      status.textContent=error.message;throw error;
+      showResult(error.data?.wix,error.message);throw error;
     }
   };
   const originalSetKey=setPublishKey;
