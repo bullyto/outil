@@ -1,299 +1,339 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1220">
-<title>ADN66 — Stock véhicule / local / caméra</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<style>
-:root{--blue:#5db7ee;--bg:#0b1220;--bg0:#070b12;--bg1:#111827;--bg2:#1f2937;--card:#111827;--card2:#172033;--field:#0f172a;--border:#283447;--text:#f8fafc;--muted:#cbd5e1;--soft:#94a3b8;--success:#16a34a;--successText:#86efac;--danger:#dc2626;--dangerText:#fecaca;--warn:#f59e0b;--warnText:#fde68a;--shadow:0 22px 70px rgba(0,0,0,.42);--r:22px}
-*{box-sizing:border-box}html,body{min-height:100%}
-body{margin:0;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(760px 420px at 18% -10%,rgba(93,183,238,.20),transparent 62%),radial-gradient(760px 520px at 92% 6%,rgba(93,183,238,.10),transparent 60%),linear-gradient(180deg,var(--bg0),var(--bg1) 48%,var(--bg2));padding-bottom:calc(82px + env(safe-area-inset-bottom));overflow-x:hidden}
-#wixRecover[hidden]{display:none!important}#wixStatus a{color:var(--blue);overflow-wrap:anywhere;text-underline-offset:3px}
-button,input{font:inherit}.header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(7,11,18,.97),rgba(7,11,18,.82));backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-.head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 14px 10px;max-width:1120px;margin:0 auto}.brand{min-width:0}.brand h1{font-size:17px;margin:0;font-weight:950;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.brand p{font-size:12px;color:var(--soft);margin:4px 0 0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status{display:flex;gap:7px;align-items:center;border:1px solid rgba(93,183,238,.34);background:rgba(93,183,238,.10);border-radius:999px;padding:8px 10px;font-size:12px;font-weight:950;color:#dff4ff;white-space:nowrap}.statusDot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 6px rgba(22,163,74,.14)}
-.tabs{display:flex;gap:8px;overflow:auto;padding:0 12px 12px;max-width:1120px;margin:0 auto;-webkit-overflow-scrolling:touch}.tab{border:1px solid var(--border);background:var(--field);color:var(--muted);border-radius:999px;padding:10px 12px;font-size:12.5px;font-weight:950;white-space:nowrap;cursor:pointer}.tab.active{background:var(--blue);border-color:var(--blue);color:#fff}
-main{max-width:1120px;margin:0 auto;padding:14px}.panel{display:none}.panel.active{display:block}
-.card{background:linear-gradient(180deg,rgba(17,24,39,.92),rgba(15,23,42,.88));border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}.cardHd{padding:14px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(93,183,238,.09),rgba(93,183,238,.02));display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.cardHd h2{font-size:16px;margin:0;font-weight:950}.cardHd p{font-size:12px;color:var(--muted);margin:5px 0 0;line-height:1.35;font-weight:750}.cardBd{padding:12px}
-.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.search{flex:1;min-width:170px;background:var(--field);border:1px solid var(--border);border-radius:15px;padding:11px 12px;color:var(--text);outline:0;font-weight:800}.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(93,183,238,.12)}
-.btn{border:1px solid var(--border);background:rgba(15,23,42,.84);color:var(--text);border-radius:14px;padding:11px 12px;font-size:12.5px;font-weight:950;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.green{background:var(--success);border-color:var(--success);color:#fff}.btn.danger{background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.5);color:var(--dangerText)}.btn:active,.qtyBtn:active{transform:translateY(1px)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}.stat{background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:10px;min-width:0}.stat b{display:block;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat span{display:block;color:var(--soft);font-size:11px;font-weight:850;margin-top:3px}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:720px){.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}@media(min-width:1040px){.products{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
-.prod{min-width:0;background:linear-gradient(180deg,rgba(23,32,51,.94),rgba(17,24,39,.94));border:1px solid var(--border);border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 32px rgba(0,0,0,.18)}.prodImg{height:116px;flex:0 0 116px;border-radius:16px;background:#0b1220;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden}.prodImg img{display:block;min-width:0;min-height:0;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;padding:8px;filter:drop-shadow(0 12px 14px rgba(0,0,0,.36))}.prod h3{font-size:13px;line-height:1.15;margin:0;font-weight:950;min-height:31px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.meta{display:flex;justify-content:space-between;gap:6px;align-items:center;color:var(--soft);font-size:11px;font-weight:900}.price{color:#d9f1ff}
-.qtyLine{display:grid;grid-template-columns:36px 1fr 36px;gap:6px;align-items:center;margin-top:auto}.qtyBtn{height:38px;border-radius:13px;border:1px solid var(--border);background:#0f172a;color:#fff;font-size:20px;font-weight:950;cursor:pointer}.qtyVal{height:38px;border-radius:13px;border:1px solid var(--border);background:#0f172a;color:#fff;display:grid;place-items:center;font-weight:950;font-size:15px}
-.pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 8px;font-size:10.5px;font-weight:950;border:1px solid var(--border);white-space:nowrap}.pill.ok{background:rgba(22,163,74,.16);border-color:rgba(22,163,74,.34);color:var(--successText)}.pill.warn{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.30);color:var(--warnText)}.pill.bad{background:rgba(220,38,38,.16);border-color:rgba(220,38,38,.34);color:var(--dangerText)}
-.overviewList{display:grid;gap:9px}.over{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--border);border-radius:18px;padding:9px}.over img{width:58px;height:70px;object-fit:contain;background:#0b1220;border-radius:14px;padding:5px;border:1px solid var(--border)}.over h3{margin:0;font-size:13px;font-weight:950}.over p{margin:4px 0 0;color:var(--soft);font-size:11px;font-weight:850}.total{text-align:right}.total b{font-size:19px;display:block}.total span{font-size:10.5px;color:var(--soft);font-weight:900}
-.camGrid{display:grid;gap:12px}@media(min-width:900px){.camGrid{grid-template-columns:1.35fr .9fr}}.cameraBox{position:relative;border:1px solid var(--border);border-radius:22px;overflow:hidden;background:#050914;min-height:250px}.cameraBox video,.fallback{display:block;width:100%;min-height:250px;object-fit:cover;background:#050914}.fallback{background:url('./assets/camera-beta.svg') center/cover no-repeat}.zoneOverlay{position:absolute;inset:0;pointer-events:none}.zone{position:absolute;border:2px solid rgba(93,183,238,.90);background:rgba(93,183,238,.08);border-radius:12px}.zone span{position:absolute;left:6px;top:6px;background:rgba(7,11,18,.74);border-radius:999px;padding:4px 7px;font-size:10px;font-weight:950}.z1{left:3%;top:16%;width:30%;height:32%}.z2{left:35%;top:16%;width:30%;height:32%}.z3{left:67%;top:16%;width:30%;height:32%}.z4{left:3%;top:52%;width:30%;height:32%}.z5{left:35%;top:52%;width:30%;height:32%}.z6{left:67%;top:52%;width:30%;height:32%}
-.zoneRows{display:grid;gap:8px}.zoneRow{display:grid;grid-template-columns:1fr 76px;gap:8px;align-items:center;background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:10px}.zoneRow b{font-size:13px}.zoneRow span{display:block;color:var(--soft);font-size:11px;font-weight:850;margin-top:2px}.zoneRow input{width:100%;background:var(--field);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:9px;font-weight:950;text-align:center}
-.histList{display:grid;gap:8px}.hist{background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:10px;display:flex;justify-content:space-between;gap:10px}.hist b{font-size:13px}.hist p{margin:4px 0 0;color:var(--soft);font-size:11px;font-weight:800}.hist time{font-size:10.5px;color:var(--soft);font-weight:900;white-space:nowrap}
-.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#06101f;border:1px solid rgba(93,183,238,.35);border-radius:15px;color:#fff;padding:11px 13px;font-size:13px;font-weight:950;z-index:999;opacity:0;pointer-events:none;transition:.2s;box-shadow:0 18px 50px rgba(0,0,0,.35);width:min(520px,90vw);text-align:center}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.sheet{position:fixed;inset:0;z-index:500;display:none;place-items:center;padding:18px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}.sheet.show{display:grid}.modal{width:min(520px,94vw);background:var(--card);border:1px solid var(--border);border-radius:22px;box-shadow:var(--shadow);padding:14px}.modal h3{margin:0 0 8px}.modal p{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.35}.modal input{width:100%;background:var(--field);border:1px solid var(--border);border-radius:14px;color:#fff;padding:12px;font-weight:850;margin:8px 0 12px}.modalActions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.smallNote{color:var(--soft);font-size:11px;font-weight:800;line-height:1.35;margin-top:8px}
+  <meta charset="utf-8">
+  <title>PUSH ADN66 • Admin</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5db7ee">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Administration PUSH Apéro de Nuit 66.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>
+:root{
+  --primary:#5db7ee;--bg:#0b1220;--deep:#070b12;--card:#111827;--card2:#172033;--input:#0f172a;
+  --border:#283447;--text:#f8fafc;--soft:#cbd5e1;--muted:#94a3b8;--success:#16a34a;--danger:#dc2626;
+  --green:#86efac;--red:#fecaca;--shadow:0 24px 70px rgba(0,0,0,.42)
+}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:radial-gradient(circle at top,rgba(93,183,238,.18),transparent 30%),linear-gradient(180deg,var(--deep),var(--bg) 35%,#111827 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.28),transparent 85%)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}.app{position:relative;z-index:1;width:min(1180px,100%);margin:0 auto;padding:14px 14px 42px}
+.topbar{position:sticky;top:0;z-index:50;margin:-14px -14px 14px;padding:14px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(7,11,18,.98),rgba(11,18,32,.92));backdrop-filter:blur(14px)}
+.topbar-inner{width:min(1180px,100%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;min-width:0}.logo{width:64px;height:64px;border-radius:21px;display:grid;place-items:center;background:linear-gradient(180deg,rgba(93,183,238,.22),rgba(15,23,42,.9));border:1px solid rgba(93,183,238,.38);box-shadow:0 12px 28px rgba(0,0,0,.36);padding:4px;flex:0 0 auto}.logo img{width:100%;height:100%;object-fit:contain;border-radius:17px;display:block}
+.brand small{display:block;color:var(--primary);font-weight:1000;letter-spacing:.12em;text-transform:uppercase;font-size:11px}.brand h1{margin:2px 0 0;font-size:clamp(20px,4vw,32px);line-height:1.05}.brand p{margin:4px 0 0;color:var(--soft);font-weight:800;font-size:12px}.topbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:0 0 auto}.lock-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:14px;min-height:44px;padding:0 13px;font-weight:1000;white-space:nowrap}
+.main-tabs,.admin-tabs{display:flex;gap:10px;overflow:auto;scrollbar-width:none;padding:3px 0 14px}.main-tabs::-webkit-scrollbar,.admin-tabs::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:rgba(17,24,39,.9);color:var(--text);font-weight:1000}.tab.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 12px 28px rgba(93,183,238,.2)}
+.main-panel,.admin-panel{display:none}.main-panel.active,.admin-panel.active{display:block}.card{background:linear-gradient(180deg,rgba(17,24,39,.96),rgba(23,32,51,.94));border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}.card h2{margin:0;font-size:20px}.card p{margin:5px 0 0;color:var(--muted);font-weight:800;font-size:13px;line-height:1.35}.grid{display:grid;gap:12px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.stat{background:rgba(15,23,42,.72);border:1px solid var(--border);border-radius:18px;padding:14px}.stat span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;font-weight:1000;letter-spacing:.06em}.stat strong{display:block;margin-top:6px;font-size:28px}.pill{display:inline-flex;align-items:center;border:1px solid rgba(93,183,238,.35);background:rgba(93,183,238,.1);color:#dff4ff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:1000;white-space:nowrap}
+label{display:grid;gap:8px;color:var(--soft);font-size:13px;font-weight:1000}input,select,textarea{width:100%;border:1px solid var(--border);background:var(--input);color:var(--text);border-radius:16px;padding:14px;outline:none}textarea{min-height:108px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:rgba(93,183,238,.64);box-shadow:0 0 0 4px rgba(93,183,238,.12)}
+.primary-btn,.secondary-btn,.ghost-btn{border-radius:16px;border:1px solid var(--border);min-height:46px;padding:0 15px;font-weight:1000}.primary-btn{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 16px 38px rgba(93,183,238,.22)}.secondary-btn,.ghost-btn{background:rgba(15,23,42,.85);color:var(--text)}.danger-mini{color:var(--red);border-color:rgba(220,38,38,.35)}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions>*{flex:1 1 160px}.status,.mini-status{border-radius:16px;padding:12px 13px;background:rgba(15,23,42,.72);border:1px solid var(--border);color:var(--soft);font-weight:900}.status.success,.mini-status[data-type="success"]{color:var(--green);background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.35)}.status.warn,.mini-status[data-type="warn"]{color:#dff4ff;background:rgba(93,183,238,.1);border-color:rgba(93,183,238,.35)}.status.error,.mini-status[data-type="error"]{color:var(--red);background:rgba(220,38,38,.1);border-color:rgba(220,38,38,.35)}
+.image-preview{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;background:rgba(15,23,42,.7);border:1px solid var(--border);border-radius:18px;padding:12px}.image-preview img{width:100%;height:86px;object-fit:cover;border-radius:14px}.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--border);background:rgba(15,23,42,.7);border-radius:18px;padding:14px}.switch input{width:auto;transform:scale(1.25)}.slot-row{display:grid;grid-template-columns:1fr 150px auto;gap:10px;align-items:center;border:1px solid var(--border);background:rgba(15,23,42,.6);border-radius:18px;padding:12px}.history-list{display:grid;gap:10px}.history-item{display:grid;gap:6px;border:1px solid var(--border);background:rgba(15,23,42,.7);border-radius:18px;padding:13px}.history-item strong{font-size:14px}.history-item span,.history-item small{color:var(--soft);font-weight:800}.history-item code{color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis}.empty-box{color:var(--muted);font-weight:900;border:1px dashed var(--border);border-radius:18px;padding:16px;text-align:center}.subscribe-compact{max-width:680px;margin:auto}.big-title{font-size:clamp(28px,7vw,44px);margin:0 0 12px;line-height:1}
+.day-picker{display:flex;flex-wrap:wrap;gap:8px}.day-chip{display:inline-flex;align-items:center;justify-content:center;margin:0}.day-chip input{position:absolute;opacity:0;pointer-events:none}.day-chip span{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--border);background:rgba(15,23,42,.85);color:var(--soft);font-weight:1000;font-size:13px}.day-chip input:checked+span{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 10px 24px rgba(93,183,238,.18)}
 
-.publishOverlay{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,12,.72);backdrop-filter:blur(8px)}
-.publishOverlay.show{display:flex}
-.publishBox{width:min(430px,92vw);background:linear-gradient(180deg,rgba(17,24,39,.98),rgba(23,32,51,.98));border:1px solid #283447;border-radius:24px;padding:18px;box-shadow:0 28px 70px rgba(0,0,0,.52);text-align:center}
-.spinner{width:52px;height:52px;border-radius:50%;border:5px solid rgba(93,183,238,.20);border-top-color:#5db7ee;margin:0 auto 14px;animation:spin .9s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.publishBox h3{margin:0 0 8px;font-size:20px;font-weight:950;color:#f8fafc}
-.publishBox p{margin:0;color:#cbd5e1;font-size:14px;line-height:1.35;font-weight:800}
-.historyDetailOverlay{position:fixed;inset:0;z-index:950;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,12,.72);backdrop-filter:blur(8px)}
-.historyDetailOverlay.show{display:flex}
-.historyDetailBox{width:min(720px,96vw);max-height:min(82vh,760px);overflow:hidden;background:linear-gradient(180deg,rgba(17,24,39,.98),rgba(23,32,51,.98));border:1px solid #283447;border-radius:24px;box-shadow:0 28px 70px rgba(0,0,0,.52);display:flex;flex-direction:column}
-.historyDetailHead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:14px 16px;border-bottom:1px solid #283447;background:linear-gradient(180deg,rgba(93,183,238,.10),rgba(17,24,39,.12))}
-.historyDetailHead h3{margin:0;font-size:18px;font-weight:950;color:#f8fafc}
-.historyDetailHead p{margin:4px 0 0;color:#94a3b8;font-size:12px;font-weight:850}
-.historyClose{width:42px;height:42px;border-radius:14px;border:1px solid #283447;background:#0f172a;color:#f8fafc;font-weight:950;font-size:18px}
-.historyDetailBody{padding:12px;overflow:auto}
-.changeRow{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;background:#172033;border:1px solid #283447;border-radius:17px;padding:9px;margin-bottom:8px}
-.changeRow img{width:52px;height:64px;object-fit:contain;background:#0b1220;border:1px solid #283447;border-radius:13px;padding:5px}
-.changeRow b{font-size:13px;color:#f8fafc}
-.changeRow span{display:block;font-size:11px;color:#94a3b8;font-weight:850;margin-top:3px}
-.deltaBadge{border-radius:999px;padding:7px 9px;font-size:12px;font-weight:950;white-space:nowrap}
-.deltaBadge.plus{background:rgba(22,163,74,.16);border:1px solid rgba(22,163,74,.34);color:#86efac}
-.deltaBadge.minus{background:rgba(220,38,38,.16);border:1px solid rgba(220,38,38,.34);color:#fecaca}
-.deltaBadge.zero{background:rgba(148,163,184,.13);border:1px solid rgba(148,163,184,.28);color:#cbd5e1}
-.hist{cursor:pointer;transition:.15s ease}
-.hist:hover{border-color:rgba(93,183,238,.45);background:rgba(93,183,238,.08)}
-.hist small{display:inline-flex;margin-top:6px;border:1px solid rgba(93,183,238,.30);background:rgba(93,183,238,.10);color:#dff4ff;border-radius:999px;padding:4px 7px;font-size:10px;font-weight:950}
-
-/* ===== HEADER + MENU ADN66 MODULES ===== */
-.brandWithLogo{
-  display:flex;
-  align-items:center;
-  gap:13px;
-  min-width:0;
-}
-.moduleLogo{
-  width:64px;
-  height:64px;
-  border-radius:20px;
-  object-fit:contain;
-  background:#0f172a;
-  border:1px solid rgba(93,183,238,.38);
-  box-shadow:0 14px 32px rgba(0,0,0,.38);
-  padding:3px;
-  flex:0 0 auto;
-}
-.brandKicker{
-  display:block;
-  color:#5db7ee;
-  font-size:11px;
-  font-weight:1000;
-  letter-spacing:.12em;
-  text-transform:uppercase;
-  margin-bottom:4px;
-}
-.adn66-header-menu{
-  position:relative;
-  z-index:2000;
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  flex:0 0 auto;
-}
-.adn66-menu-btn{
-  min-height:44px;
-  padding:0 14px;
-  border-radius:14px;
-  border:1px solid #283447;
-  background:#111827;
-  color:#f8fafc;
-  font-size:14px;
-  font-weight:950;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  gap:9px;
-  box-shadow:0 12px 28px rgba(0,0,0,.28);
-  cursor:pointer;
-  white-space:nowrap;
-}
-.adn66-menu-btn:hover{border-color:rgba(93,183,238,.45);background:#172033}
+/* ===== MENU ADN66 — logos modules ===== */
+.adn66-header-menu{position:relative;z-index:2000;display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto}
+.adn66-menu-btn{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:14px;font-weight:1000;display:inline-flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 12px 28px rgba(0,0,0,.28);cursor:pointer;white-space:nowrap}
+.adn66-menu-btn:hover{border-color:rgba(93,183,238,.45);background:var(--card2)}
+.adn66-menu-btn:active{transform:translateY(1px)}
 .adn66-menu-burger{display:inline-grid;gap:4px;width:18px;flex:0 0 auto}
-.adn66-menu-burger span{display:block;width:18px;height:2px;border-radius:999px;background:#f8fafc}
-.adn66-menu-panel{
-  position:fixed;
-  top:calc(env(safe-area-inset-top) + 76px);
-  right:max(12px, env(safe-area-inset-right));
-  width:min(360px, calc(100vw - 24px));
-  max-height:calc(100dvh - 92px);
-  overflow:auto;
-  display:none;
-  padding:10px;
-  border-radius:22px;
-  border:1px solid #283447;
-  background:linear-gradient(180deg, rgba(17,24,39,.98), rgba(23,32,51,.98));
-  box-shadow:0 26px 60px rgba(0,0,0,.45);
-  overscroll-behavior:contain;
-}
+.adn66-menu-burger span{display:block;width:18px;height:2px;border-radius:999px;background:var(--text)}
+.adn66-menu-panel{position:fixed;top:calc(env(safe-area-inset-top) + 76px);right:max(12px, env(safe-area-inset-right));width:min(380px, calc(100vw - 24px));max-height:calc(100dvh - 92px);overflow:auto;display:none;padding:10px;border-radius:22px;border:1px solid var(--border);background:linear-gradient(180deg, rgba(17,24,39,.98), rgba(23,32,51,.98));box-shadow:0 26px 60px rgba(0,0,0,.45);overscroll-behavior:contain}
 .adn66-menu-panel.is-open{display:block}
-.adn66-menu-head{padding:10px 10px 12px;border-bottom:1px solid #283447;margin-bottom:10px}
-.adn66-menu-kicker{margin:0 0 4px;color:#5db7ee;font-size:11px;font-weight:950;letter-spacing:.12em;text-transform:uppercase}
-.adn66-menu-title{margin:0;color:#f8fafc;font-size:18px;line-height:1.1;font-weight:950}
+.adn66-menu-head{padding:10px 10px 12px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.adn66-menu-kicker{margin:0 0 4px;color:var(--primary);font-size:11px;font-weight:1000;letter-spacing:.12em;text-transform:uppercase}
+.adn66-menu-title{margin:0;color:var(--text);font-size:18px;line-height:1.1;font-weight:1000}
 .adn66-menu-list{display:grid;gap:8px}
-.adn66-menu-item{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  min-width:0;
-  padding:12px;
-  border-radius:17px;
-  border:1px solid #283447;
-  background:#0f172a;
-  color:#f8fafc;
-  text-decoration:none;
-  transition:.16s ease;
-}
+.adn66-menu-item{display:flex;align-items:center;gap:12px;min-width:0;padding:11px;border-radius:17px;border:1px solid var(--border);background:var(--input);color:var(--text);text-decoration:none;transition:.16s ease}
 .adn66-menu-item:hover{background:rgba(93,183,238,.10);border-color:rgba(93,183,238,.38)}
 .adn66-menu-item.is-current{background:rgba(93,183,238,.16);border-color:rgba(93,183,238,.48)}
-.adn66-menu-icon{
-  width:44px;
-  height:44px;
-  border-radius:15px;
-  display:grid;
-  place-items:center;
-  background:linear-gradient(180deg, rgba(93,183,238,.20), rgba(93,183,238,.08));
-  border:1px solid rgba(93,183,238,.24);
-  flex:0 0 auto;
-  overflow:hidden;
-  padding:3px;
-}
-.adn66-menu-icon img{width:100%;height:100%;object-fit:contain;display:block;border-radius:12px}
+.adn66-menu-icon{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(180deg, rgba(93,183,238,.20), rgba(93,183,238,.08));border:1px solid rgba(93,183,238,.24);flex:0 0 auto;padding:3px}
+.adn66-menu-icon img{width:100%;height:100%;object-fit:contain;border-radius:13px;display:block}
 .adn66-menu-text{min-width:0;flex:1 1 auto}
-.adn66-menu-text strong{display:block;color:#f8fafc;font-size:15px;line-height:1.1;font-weight:950;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.adn66-menu-text span{display:block;color:#94a3b8;font-size:12px;line-height:1.35;font-weight:750}
-.adn66-menu-arrow{color:#94a3b8;font-size:18px;font-weight:950;flex:0 0 auto}
-@media(max-width:640px){
-  .head{align-items:flex-start}
-  .moduleLogo{width:56px;height:56px}
-  .adn66-menu-btn{min-height:42px;padding:0 12px;border-radius:13px;font-size:0}
-  .adn66-menu-btn::after{content:"Menu";font-size:13px}
-  .adn66-menu-panel{top:calc(env(safe-area-inset-top) + 70px);left:12px;right:12px;width:auto;max-height:calc(100dvh - 82px)}
-}
+.adn66-menu-text strong{display:block;color:var(--text);font-size:15px;line-height:1.1;font-weight:1000;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adn66-menu-text span{display:block;color:var(--muted);font-size:12px;line-height:1.35;font-weight:800}
+.adn66-menu-arrow{color:var(--muted);font-size:18px;font-weight:1000;flex:0 0 auto}
+@media(max-width:760px){.topbar-inner{display:grid;grid-template-columns:1fr auto;align-items:center}.topbar-actions{grid-column:1 / -1;width:100%;justify-content:space-between}.logo{width:58px;height:58px}.adn66-menu-btn{min-height:42px;padding:0 12px;border-radius:13px;font-size:0}.adn66-menu-btn::after{content:"Menu";font-size:13px}.adn66-menu-panel{top:calc(env(safe-area-inset-top) + 76px);left:12px;right:12px;width:auto;max-height:calc(100dvh - 88px)}}
 
-#wixRecover[hidden]{display:none!important}#wixStatus a{color:var(--blue);overflow-wrap:anywhere}.wixQty{font-size:12px;color:var(--blue);font-weight:800;margin:0 0 8px}.wixQty.stale{color:var(--warnText)}
-</style>
-<link rel="stylesheet" href="./wix-stock.css">
+@media(max-width:760px){.grid.two,.grid.four{grid-template-columns:1fr 1fr}.slot-row{grid-template-columns:1fr}.card{padding:15px}.brand p{display:none}.lock-btn{padding:0 10px;font-size:13px}.image-preview{grid-template-columns:1fr}.grid.four .stat strong{font-size:24px}}
+
+/* Tableau de bord et rapports de diffusion */
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat .good,.report-value.good{color:var(--green)}.stat .bad,.report-value.bad{color:var(--red)}
+.stat .neutral,.report-value.neutral{color:#fcd34d}.stat .primary{color:var(--primary)}
+.summary-note{font-size:12px!important;font-weight:650!important;color:var(--muted)!important}
+.report-card{border:1px solid var(--border);background:rgba(15,23,42,.7);border-radius:18px;padding:14px;min-width:0}
+.report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.report-head h3{margin:0;font-size:16px;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.report-meta{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 12px}
+.report-state{padding:5px 9px;border-radius:999px;border:1px solid var(--border);font-size:11px;font-weight:850;white-space:normal}
+.report-state.completed{color:var(--green);border-color:#166534}.report-state.partial,.report-state.error{color:#fcd34d;border-color:#92400e}
+.report-bar{display:flex;width:100%;height:12px;border-radius:999px;overflow:hidden;background:var(--border);margin:12px 0}
+.report-bar span{min-width:0;height:100%}
+.segment-accepted{background:#22c55e}.segment-expired{background:#f59e0b}.segment-error{background:#ef4444}.segment-uncertain{background:#a78bfa}.segment-skipped{background:#64748b}.segment-pending{background:#263449}
+.report-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.report-metric{border:1px solid var(--border);background:var(--card);border-radius:12px;padding:10px;min-width:0}
+.report-metric span{font-size:11px;color:var(--muted);display:block;text-transform:uppercase;overflow-wrap:anywhere;font-weight:850}
+.report-value{font-size:21px;font-weight:900;margin-top:3px;display:block;overflow-wrap:anywhere}
+.report-metric small{color:var(--soft);font-size:11px}
+.report-details{border-top:1px solid var(--border);padding-top:10px;margin-top:10px;color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+.report-details summary{cursor:pointer;color:var(--primary);font-weight:850;padding:4px 0}
+.report-details p{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650}
+.report-details ul{padding-left:20px;margin:8px 0}
+.report-list{display:grid;gap:12px;margin:12px 0}
+.report-rate{font-size:30px;font-weight:1000;color:var(--green);line-height:1.1;margin-top:8px}
+.report-rate-caption{font-size:12px;color:var(--soft);margin-top:5px}
+.report-row{display:flex;justify-content:space-between;gap:8px;align-items:start;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.report-row span:last-child{text-align:right;font-weight:850}
+@media(max-width:760px){.grid.three,.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.card-head{flex-wrap:wrap}.report-card{padding:12px}}
+  </style>
 </head>
 <body>
-<header class="header">
- <div class="head">
-  <div class="brandWithLogo">
-   <img class="moduleLogo" src="../../icons/ADN66_stock.png" alt="Logo Stock ADN66" onerror="this.onerror=null;this.src='./assets/placeholder.svg';">
-   <div class="brand">
-    <span class="brandKicker">APÉRO DE NUIT 66</span>
-    <h1>Module Stock</h1>
-    <p>Véhicule • Local • Vue d’ensemble • Caméra • Historique</p>
-   </div>
-  </div>
-
-  <div class="adn66-header-menu">
-   <button class="adn66-menu-btn" id="adn66TopMenuBtn" type="button" aria-expanded="false" aria-controls="adn66TopMenu">
-    <span class="adn66-menu-burger" aria-hidden="true"><span></span><span></span><span></span></span>
-    Menu
-   </button>
-
-   <nav class="adn66-menu-panel" id="adn66TopMenu" aria-label="Menu outils ADN66">
-    <div class="adn66-menu-head">
-     <p class="adn66-menu-kicker">ADN66</p>
-     <h2 class="adn66-menu-title">Outils internes</h2>
-    </div>
-
-    <div class="adn66-menu-list">
-     <a class="adn66-menu-item" href="../../">
-      <div class="adn66-menu-icon"><img src="../../icons/icon-192.png" alt="Accueil"></div>
-      <div class="adn66-menu-text"><strong>Accueil</strong><span>Menu général ADN66</span></div>
-      <div class="adn66-menu-arrow">→</div>
-     </a>
-
-     <a class="adn66-menu-item" href="../PUSH/">
-      <div class="adn66-menu-icon"><img src="../../icons/ADN66_push.png" alt="PUSH"></div>
-      <div class="adn66-menu-text"><strong>PUSH</strong><span>Notifications et abonnés</span></div>
-      <div class="adn66-menu-arrow">→</div>
-     </a>
-
-     <a class="adn66-menu-item" href="../apero/">
-      <div class="adn66-menu-icon"><img src="../../icons/ADN66_calculatrice.png" alt="Calculateur"></div>
-      <div class="adn66-menu-text"><strong>Calculateur</strong><span>Calculatrice métier</span></div>
-      <div class="adn66-menu-arrow">→</div>
-     </a>
-
-     <a class="adn66-menu-item" href="../gps/">
-      <div class="adn66-menu-icon"><img src="../../icons/ADN66_GPS.png" alt="GPS"></div>
-      <div class="adn66-menu-text"><strong>GPS prospection</strong><span>Carte, terrain et zones</span></div>
-      <div class="adn66-menu-arrow">→</div>
-     </a>
-
-     <a class="adn66-menu-item is-current" href="./">
-      <div class="adn66-menu-icon"><img src="../../icons/ADN66_stock.png" alt="Stock"></div>
-      <div class="adn66-menu-text"><strong>Stock marchandise</strong><span>Produits et disponibilités</span></div>
-      <div class="adn66-menu-arrow">→</div>
-     </a>
-
-     <a class="adn66-menu-item" href="../fidel/admin.html">
-      <div class="adn66-menu-icon"><img src="../../icons/ADN66_fidelite.png" alt="Fidélité"></div>
-      <div class="adn66-menu-text"><strong>Admin carte fidélité</strong><span>Clients, points et QR code</span></div>
-      <div class="adn66-menu-arrow">→</div>
-     </a>
-
-     <a class="adn66-menu-item" href="../status/">
-      <div class="adn66-menu-icon"><img src="../../icons/ADN66_statut.png" alt="Status"></div>
-      <div class="adn66-menu-text"><strong>Status</strong><span>Messages et états des sites</span></div>
-      <div class="adn66-menu-arrow">→</div>
-     </a>
-
-     <a class="adn66-menu-item" href="../twilio/">
-      <div class="adn66-menu-icon"><img src="../../icons/ADN66_twillio.png" alt="Twilio SMS"></div>
-      <div class="adn66-menu-text"><strong>Twilio / Marketing SMS</strong><span>Campagnes et contacts SMS</span></div>
-      <div class="adn66-menu-arrow">→</div>
-     </a>
-
-     <a class="adn66-menu-item" href="../UBER/">
-      <div class="adn66-menu-icon"><img src="../../icons/ADN66_uber.png" alt="Uber Eats"></div>
-      <div class="adn66-menu-text"><strong>Enregistrement Uber Eats</strong><span>Preuve vidéo, GPS et audio</span></div>
-      <div class="adn66-menu-arrow">→</div>
-     </a>
-    </div>
-   </nav>
-  </div>
-
-  <button class="status" id="openPublishSettings" type="button"><i class="statusDot"></i><span id="syncLabel">GitHub</span></button>
- </div>
- <nav class="tabs"><button class="tab active" data-tab="vehicule">Stock véhicule</button><button class="tab" data-tab="local">Stock local</button><button class="tab" data-tab="overview">Vue d’ensemble</button><button class="tab" data-tab="camera">Caméra</button><button class="tab" data-tab="history">Historique</button></nav>
-</header>
-<main>
-<section id="vehicule" class="panel active"><div class="card"><div class="cardHd"><div><h2>Stock véhicule</h2><p>Quantités du véhicule, actualisées automatiquement depuis Wix.</p></div></div><div class="cardBd"><div class="toolbar"><input id="searchVehicule" class="search" placeholder="Rechercher…"><button class="btn" id="reloadAll">⟲ Recharger</button><button class="btn primary" data-publish="vehicle">Publier véhicule</button></div><div class="stats" id="statsVehicle"></div><div class="products" id="vehicleProducts"></div></div></div></section>
-<section id="local" class="panel"><div class="card"><div class="cardHd"><div><h2>Stock local</h2><p>Réserve du local. En stock combiné, les ventes sont déduites après le véhicule.</p></div></div><div class="cardBd"><div class="toolbar"><input id="searchLocal" class="search" placeholder="Rechercher…"><button class="btn" id="reloadAll2">⟲ Recharger</button><button class="btn primary" data-publish="local">Publier local</button></div><div class="stats" id="statsLocal"></div><div class="products" id="localProducts"></div></div></div></section>
-<section id="overview" class="panel"><div class="card"><div class="cardHd"><div><h2>Vue d’ensemble</h2><p>Chaque article : véhicule + local = total en stock.</p></div><button class="btn primary" data-publish="all">Publier tout</button></div><div class="cardBd"><div class="toolbar"><input id="searchOverview" class="search" placeholder="Rechercher…"></div><div class="stats" id="statsOverview"></div><div class="overviewList" id="overviewList"></div></div></div></section>
-<section id="camera" class="panel"><div class="card"><div class="cardHd"><div><h2>Caméra</h2><p>Vue caméra directe si autorisée. En bêta, le comptage peut être simulé en attendant la vraie IA.</p></div></div><div class="cardBd"><div class="camGrid"><div><div class="cameraBox"><video id="cameraVideo" autoplay playsinline muted style="display:none"></video><div class="fallback" id="cameraFallback"></div><div class="zoneOverlay"><div class="zone z1"><span>Vodka</span></div><div class="zone z2"><span>Whisky</span></div><div class="zone z3"><span>Rhum</span></div><div class="zone z4"><span>Vin/Pastis</span></div><div class="zone z5"><span>Softs</span></div><div class="zone z6"><span>Autres</span></div></div></div><div class="toolbar" style="margin-top:10px"><button class="btn primary" id="startCamera">Lancer caméra</button><button class="btn" id="stopCamera">Stop</button><button class="btn green" id="toggleRealtime">Temps réel ON</button><button class="btn" id="simulateScan">Simuler comptage</button></div></div><div><div class="zoneRows" id="cameraRows"></div></div></div></div></div></section>
-<section id="history" class="panel"><div class="card"><div class="cardHd"><div><h2>Historique</h2><p>Actions locales, publications et comptages caméra.</p></div><button class="btn danger" id="clearHistory">Vider</button></div><div class="cardBd"><div class="histList" id="historyList"></div></div></div></section>
-</main>
-<div class="toast" id="toast"></div>
-
-<div class="publishOverlay" id="publishOverlay" aria-hidden="true">
-  <div class="publishBox" role="status" aria-live="polite">
-    <div class="spinner"></div>
-    <h3 id="publishOverlayTitle">Publication en cours</h3>
-    <p id="publishOverlayText">Veuillez patienter, le stock est envoyé vers Cloudflare puis GitHub.</p>
-  </div>
-</div>
-
-<div class="historyDetailOverlay" id="historyDetailOverlay" aria-hidden="true">
-  <div class="historyDetailBox" role="dialog" aria-modal="true" aria-labelledby="historyDetailTitle">
-    <div class="historyDetailHead">
-      <div>
-        <h3 id="historyDetailTitle">Détail modification</h3>
-        <p id="historyDetailSub">—</p>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo">
+          <img src="../../icons/ADN66_push.png" alt="Logo PUSH ADN66" onerror="this.onerror=null;this.style.display='none';this.parentElement.textContent='🦉';">
+        </div>
+        <div>
+          <small>APÉRO DE NUIT 66</small>
+          <h1>Module PUSH</h1>
+          <p>Notifications, abonnés, programmation et historique</p>
+        </div>
       </div>
-      <button class="historyClose" id="historyDetailClose" type="button">✕</button>
+
+      <div class="topbar-actions">
+        <div class="adn66-header-menu">
+          <button class="adn66-menu-btn" id="adn66TopMenuBtn" type="button" aria-expanded="false" aria-controls="adn66TopMenu">
+            <span class="adn66-menu-burger" aria-hidden="true"><span></span><span></span><span></span></span>
+            Menu
+          </button>
+
+          <nav class="adn66-menu-panel" id="adn66TopMenu" aria-label="Menu outils ADN66">
+            <div class="adn66-menu-head">
+              <p class="adn66-menu-kicker">ADN66</p>
+              <h2 class="adn66-menu-title">Outils internes</h2>
+            </div>
+            <div class="adn66-menu-list">
+              <a class="adn66-menu-item is-current" href="./">
+                <div class="adn66-menu-icon"><img src="../../icons/ADN66_push.png" alt=""></div>
+                <div class="adn66-menu-text"><strong>PUSH</strong><span>Notifications et abonnés</span></div>
+                <div class="adn66-menu-arrow">→</div>
+              </a>
+              <a class="adn66-menu-item" href="../apero/">
+                <div class="adn66-menu-icon"><img src="../../icons/ADN66_calculatrice.png" alt=""></div>
+                <div class="adn66-menu-text"><strong>Calculateur</strong><span>Calculs rapides et outils internes</span></div>
+                <div class="adn66-menu-arrow">→</div>
+              </a>
+              <a class="adn66-menu-item" href="../gps/">
+                <div class="adn66-menu-icon"><img src="../../icons/ADN66_GPS.png" alt=""></div>
+                <div class="adn66-menu-text"><strong>GPS prospection</strong><span>Carte, terrain et prospection</span></div>
+                <div class="adn66-menu-arrow">→</div>
+              </a>
+              <a class="adn66-menu-item" href="../stock/">
+                <div class="adn66-menu-icon"><img src="../../icons/ADN66_stock.png" alt=""></div>
+                <div class="adn66-menu-text"><strong>Stock marchandise</strong><span>Véhicule, local et disponibilité</span></div>
+                <div class="adn66-menu-arrow">→</div>
+              </a>
+              <a class="adn66-menu-item" href="../fidel/admin.html">
+                <div class="adn66-menu-icon"><img src="../../icons/ADN66_fidelite.png" alt=""></div>
+                <div class="adn66-menu-text"><strong>Admin carte fidélité</strong><span>Clients, points et avantages</span></div>
+                <div class="adn66-menu-arrow">→</div>
+              </a>
+              <a class="adn66-menu-item" href="../status/">
+                <div class="adn66-menu-icon"><img src="../../icons/ADN66_statut.png" alt=""></div>
+                <div class="adn66-menu-text"><strong>Status</strong><span>Messages, annonces et états des sites</span></div>
+                <div class="adn66-menu-arrow">→</div>
+              </a>
+              <a class="adn66-menu-item" href="../twilio/">
+                <div class="adn66-menu-icon"><img src="../../icons/ADN66_twillio.png" alt=""></div>
+                <div class="adn66-menu-text"><strong>Twilio / Marketing SMS</strong><span>Campagnes, contacts et historique</span></div>
+                <div class="adn66-menu-arrow">→</div>
+              </a>
+              <a class="adn66-menu-item" href="../UBER/">
+                <div class="adn66-menu-icon"><img src="../../icons/ADN66_uber.png" alt=""></div>
+                <div class="adn66-menu-text"><strong>Enregistrement Uber Eats</strong><span>Preuve vidéo, GPS, audio et lien privé</span></div>
+                <div class="adn66-menu-arrow">→</div>
+              </a>
+            </div>
+          </nav>
+        </div>
+
+        <button id="logoutAdminBtn" class="lock-btn" type="button">Verrouiller</button>
+      </div>
     </div>
-    <div class="historyDetailBody" id="historyDetailBody"></div>
-  </div>
+  </header>
+
+  <nav class="main-tabs" aria-label="Sections principales">
+    <button class="tab active" type="button" data-main-tab="admin">Admin PUSH</button>
+    <button class="tab" type="button" data-main-tab="subscribe">Abonnement</button>
+  </nav>
+
+  <section class="main-panel active" data-main-panel="admin">
+    <nav class="admin-tabs" aria-label="Sections admin">
+      <button class="tab active" type="button" data-admin-tab="dashboard">Tableau</button>
+      <button class="tab" type="button" data-admin-tab="send">Envoyer</button>
+      <button class="tab" type="button" data-admin-tab="schedule">Programmer</button>
+      <button class="tab" type="button" data-admin-tab="reports">Rapports</button>
+      <button class="tab" type="button" data-admin-tab="history">Historique</button>
+    </nav>
+
+    <section class="admin-panel active" data-admin-panel="dashboard">
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Abonnés</h2><p>Actualisation automatique.</p></div>
+          <span id="statsUpdatedAt" class="pill">MAJ —</span>
+        </div>
+        <div class="grid three">
+          <div class="stat"><span>Total enregistré</span><strong id="statRegistered" class="primary">—</strong></div>
+          <div class="stat"><span>Actifs à cibler</span><strong id="statTotal" class="good">—</strong></div>
+          <div class="stat"><span>Inactifs</span><strong id="statInactive">—</strong></div>
+          <div class="stat"><span>Expirés détectés</span><strong id="statExpired" class="neutral">—</strong></div>
+          <div class="stat"><span>Désabonnés connus</span><strong id="statUnsubscribed">—</strong></div>
+          <div class="stat"><span>Inactifs sans motif connu</span><strong id="statUnknown">—</strong></div>
+        </div>
+        <p class="summary-note">Comptage des abonnements/appareils, pas des personnes uniques. Un actif n'est vérifié comme joignable qu'au moment de l'envoi.</p>
+        <h3 style="font-size:14px;margin:16px 0 8px">Abonnements actifs par cible</h3>
+        <div class="grid three">
+          <div class="stat"><span>Apéro</span><strong id="statApero">—</strong></div>
+          <div class="stat"><span>Catalan</span><strong id="statCatalan">—</strong></div>
+          <div class="stat"><span>X</span><strong id="statX">—</strong></div>
+        </div>
+        <div class="actions" style="margin-top:12px">
+          <button id="refreshStatsBtn" class="secondary-btn" type="button">Actualiser</button>
+          <button id="openReportsBtn" class="secondary-btn" type="button">Rapports d’envoi</button>
+          <button id="openHistoryBtn" class="secondary-btn" type="button">Historique abonnements</button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-head"><div><h2>Dernière diffusion</h2><p>Bilan de la campagne la plus récente.</p></div></div>
+        <div id="dashboardLatestReport" class="empty-box">Aucune diffusion chargée.</div>
+      </article>
+    </section>
+
+    <section class="admin-panel" data-admin-panel="send">
+      <article class="card">
+        <div class="card-head"><div><h2>Notification instantanée</h2><p>Message court, image optionnelle.</p></div></div>
+        <form id="sendForm" class="grid" novalidate>
+          <div class="grid two">
+            <label>Cible
+              <select id="target">
+                <option value="all">Tous les abonnés</option>
+                <option value="apero">Apéro de Nuit 66</option>
+                <option value="catalan">Apéro Catalan</option>
+                <option value="x">X — futur projet</option>
+              </select>
+            </label>
+            <label>Marque du clic
+              <select id="brandChoice">
+                <option value="apero">Apéro de Nuit 66</option>
+                <option value="catalan">Apéro Catalan</option>
+              </select>
+            </label>
+          </div>
+          <label>Icône
+            <select id="iconChoice">
+              <option value="auto">Automatique</option>
+              <option value="apero">Icône Apéro de Nuit 66</option>
+              <option value="catalan">Icône Apéro Catalan</option>
+            </select>
+          </label>
+          <div class="grid two">
+            <label>Titre
+              <input id="title" type="text" maxlength="80" value="Apéro de Nuit 66">
+            </label>
+            <label>Image promo
+              <select id="imageGallerySelect"><option value="">Aucune image</option></select>
+            </label>
+          </div>
+          <label>Message
+            <textarea id="body" maxlength="220">Service ouvert ce soir. Livraison de 19h à 6h.</textarea>
+          </label>
+          <input id="imageUrl" type="hidden" value="">
+          <div id="imagePreviewBox" class="image-preview" hidden>
+            <img id="imagePreview" alt="Aperçu image notification">
+            <div><strong>Image sélectionnée</strong></div>
+          </div>
+          <p id="imageGalleryStatus" class="mini-status" role="status">—</p>
+          <div class="actions">
+            <button class="primary-btn" type="submit">Envoyer maintenant</button>
+            <button id="refreshImageGallery" class="secondary-btn" type="button">Recharger images</button>
+          </div>
+          <progress id="dispatchProgress" max="1" value="0" style="width:100%" hidden></progress>
+          <p id="dispatchStatus" class="mini-status" role="status" aria-live="polite">Aucune diffusion suivie.</p>
+          <div id="sendLatestReport"></div>
+        </form>
+      </article>
+    </section>
+
+    <section class="admin-panel" data-admin-panel="schedule">
+      <article class="card">
+        <div class="card-head"><div><h2>Programmation</h2><p>Jours et heures hebdomadaires.</p></div><span id="scheduleStateText" class="pill">Programmation désactivée</span></div>
+        <form id="scheduleForm" class="grid" novalidate>
+          <label class="switch"><span>Activer la programmation</span><input id="scheduleEnabled" type="checkbox"></label>
+          <div id="scheduleSlots" class="grid"></div>
+          <div class="actions">
+            <button id="addScheduleSlot" class="secondary-btn" type="button">Ajouter un horaire</button>
+            <button class="primary-btn" type="submit">Enregistrer</button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <section class="admin-panel" data-admin-panel="reports">
+      <article class="card">
+        <div class="card-head"><div><h2>Rapports d’envoi</h2><p>Diffusions manuelles et automatiques.</p></div>
+          <button id="refreshReportsBtn" class="secondary-btn" type="button">Actualiser</button>
+        </div>
+        <p id="reportsStatus" class="mini-status" role="status">Chargement…</p>
+        <div id="reportsList" class="report-list"><div class="empty-box">Aucun rapport chargé.</div></div>
+        <button id="moreReportsBtn" class="secondary-btn" style="width:100%" type="button" hidden>Charger les rapports précédents</button>
+      </article>
+    </section>
+
+    <section class="admin-panel" data-admin-panel="history">
+      <article class="card">
+        <div class="card-head">
+          <div><h2>Historique abonnements</h2><p>Jour, date, heure, cible et appareil.</p></div>
+          <button id="refreshHistoryBtn" class="secondary-btn" type="button">Actualiser</button>
+        </div>
+        <p id="historyStatus" class="mini-status">Chargement…</p>
+        <div id="historyList" class="history-list" style="margin-top:12px"><div class="empty-box">Aucun historique chargé.</div></div>
+      </article>
+    </section>
+
+    <p id="adminStatus" class="status">Admin prêt.</p>
+  </section>
+
+  <section class="main-panel" data-main-panel="subscribe">
+    <article class="card subscribe-compact">
+      <h2 class="big-title">Alertes</h2>
+      <div class="grid">
+        <label>Site
+          <select id="targetSelect">
+            <option value="apero">Apéro de Nuit 66</option>
+            <option value="catalan">Apéro Catalan</option>
+            <option value="x">X — futur projet</option>
+          </select>
+        </label>
+        <button id="subscribeBtn" class="primary-btn" type="button" data-push-subscribe>Activer les alertes</button>
+        <button id="unsubscribeBtn" class="ghost-btn" type="button" data-push-unsubscribe>Désactiver</button>
+        <p id="status" class="status">Prêt.</p>
+      </div>
+    </article>
+  </section>
 </div>
 
-<div class="sheet" id="publishSheet"><div class="modal"><h3>Publication Stock</h3><p>Le module publie via le Worker Cloudflare <b>adn66-stock-worker</b>. Le token GitHub reste en secret côté Cloudflare.</p><input id="publishKey" type="password" placeholder="Mot de passe"><div class="modalActions"><button class="btn" id="closePublish">Fermer</button><button class="btn danger" id="clearPublishKey">Effacer</button><button class="btn primary" id="savePublishKey">Enregistrer</button></div><div class="smallNote">Fichiers utilisés : <b>apps/stock/stock/_snapshot.json</b> pour le véhicule et <b>apps/stock/stock/_snapshot_local.json</b> pour le local.</div></div></div>
+<script>
+(function(){
+  const buttons = document.querySelectorAll('[data-main-tab]');
+  const panels = document.querySelectorAll('[data-main-panel]');
+  function setMainTab(name){
+    buttons.forEach(btn => btn.classList.toggle('active', btn.dataset.mainTab === name));
+    panels.forEach(panel => panel.classList.toggle('active', panel.dataset.mainPanel === name));
+  }
+  buttons.forEach(btn => btn.addEventListener('click', () => setMainTab(btn.dataset.mainTab)));
+  setMainTab('admin');
+})();
+</script>
 
 <script>
 (function(){
@@ -321,216 +361,15 @@ main{max-width:1120px;margin:0 auto;padding:14px}.panel{display:none}.panel.acti
   });
 
   document.addEventListener('click', closeMenu);
-
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape') closeMenu();
   });
 })();
 </script>
 
-<script>
-const PRODUCTS_BY_CAT = {"snacks": [{"id": "cacahuette", "name": "Cacahuète", "price": 2.5}, {"id": "bretzel", "name": "Bretzel", "price": 2.5}, {"id": "curly", "name": "Curly", "price": 2.5}, {"id": "chips", "name": "Chips", "price": 2.5}, {"id": "monster_munch", "name": "Monster Munch", "price": 2.5}, {"id": "dragibus", "name": "Dragibus", "price": 2.5}, {"id": "fraise_tagada", "name": "Fraise Tagada", "price": 2.5}], "vodka": [{"id": "poliakov", "name": "Poliakov", "price": 29.0}, {"id": "absolut", "name": "Absolut Vodka", "price": 34.0}, {"id": "ciroc_classic", "name": "Cîroc Classic", "price": 49.0}, {"id": "ciroc_redberry", "name": "Cîroc Red Berry", "price": 49.0}, {"id": "ciroc_pomme", "name": "Cîroc Pomme", "price": 49.0}], "whisky": [{"id": "william_peel", "name": "William Peel", "price": 29.0}, {"id": "label_5", "name": "Label 5", "price": 32.0}, {"id": "ballantines", "name": "Ballantine's", "price": 36.0}, {"id": "jack_old7", "name": "Jack Daniel's", "price": 40.0}, {"id": "jack_honey", "name": "Jack Daniel's Honey", "price": 42.0}], "rhum": [{"id": "old_nick_darkwood", "name": "Old Nick Dark Wood", "price": 29.0}, {"id": "captain_morgan", "name": "Captain Morgan", "price": 34.0}, {"id": "havana_especial", "name": "Havana Club Especial", "price": 38.0}, {"id": "saint_james_blanc", "name": "Saint James Rhum blanc", "price": 32.0}, {"id": "trois_rivieres", "name": "Trois Rivières", "price": 33.0}, {"id": "havana_3ans", "name": "Havana Club 3 ans", "price": 37.0}], "liqueurs": [{"id": "get_27", "name": "GET 27", "price": 32.0}, {"id": "jagermeister", "name": "Jägermeister", "price": 35.0}], "gin": [{"id": "gibsons_gin", "name": "Gibson's Gin", "price": 34.0}, {"id": "gordons_gin", "name": "Gordon's Gin", "price": 34.0}], "tequila": [{"id": "tequila_sanjose", "name": "Tequila San José", "price": 28.0}], "pastis": [{"id": "ricard", "name": "Ricard", "price": 35.0}, {"id": "pastis_51", "name": "Pastis 51", "price": 35.0}], "vin": [{"id": "xv_catalan_rose", "name": "XV catalan rosé", "price": 19.0}, {"id": "xv_catalan_blanc", "name": "XV catalan blanc", "price": 19.0}, {"id": "xv_catalan_rouge", "name": "XV catalan rouge", "price": 19.0}, {"id": "muscat", "name": "Muscat", "price": 25.0}], "softs": [{"id": "oasis_tropical", "name": "Oasis (tropical)", "price": 3.5}, {"id": "schweppes_tonic", "name": "Schweppes tonic", "price": 3.5}, {"id": "perrier", "name": "Perrier", "price": 2.5}, {"id": "perrier_citron", "name": "Perrier citron", "price": 2.5}, {"id": "crazy_tiger", "name": "Crazy Tiger", "price": 5.0}, {"id": "jus_pomme", "name": "Jus de pommes", "price": 4.5}, {"id": "jus_orange", "name": "Jus d'oranges", "price": 4.5}, {"id": "jus_ananas", "name": "Jus d'ananas", "price": 4.5}], "accessoires": [{"id": "verre_whisky", "name": "Verre à whisky-soda incassable 35 cl", "price": 0.5}]};
-const CAT_LABELS = {snacks:'Apéro & bonbons',vodka:'Vodka',whisky:'Whisky',rhum:'Rhum',liqueurs:'Liqueurs',gin:'Gin',tequila:'Tequila',pastis:'Pastis',vin:'Vin',softs:'Softs',accessoires:'Accessoires'};
-const IMG_BASE_REMOTE = "https://bullyto.github.io/outil/apps/stock/stock/";
-const STOCK_WORKER_URL = "https://adn66-stock-worker.apero-nuit-du-66.workers.dev";
-const KEY_STORE='adn66_stock_admin_pin_v1', LEGACY_KEY='adn66_stock_settings_v3';
-let products=[]; Object.entries(PRODUCTS_BY_CAT).forEach(([category,list])=>list.forEach(p=>products.push({...p,category,img:p.id+'.png'})));
-let state={vehicle:Object.fromEntries(products.map(p=>[p.id,0])),local:Object.fromEntries(products.map(p=>[p.id,0])),dirtyVehicle:new Set(),dirtyLocal:new Set(),baseline:{vehicle:{},local:{}},history:(()=>{try{return JSON.parse(localStorage.getItem('adn66_stock_history_v2')||'[]')}catch{return []}})(),realtime:true,stream:null};
-function $(s){return document.querySelector(s)} function $all(s){return [...document.querySelectorAll(s)]} function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-function imgUrl(id){return IMG_BASE_REMOTE+encodeURIComponent(id)+'.png'} function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>t.classList.remove('show'),2300)}
-function saveHistory(){localStorage.setItem('adn66_stock_history_v2',JSON.stringify(state.history));}
-function productName(id){const p=products.find(x=>x.id===id);return p?p.name:id}
-function productObj(id){return products.find(x=>x.id===id)||{id,name:id,category:'',price:''}}
-function scopeLabel(scope){return scope==='vehicle'?'Véhicule':(scope==='local'?'Local':(scope==='camera'?'Caméra':scope))}
-function addHistory(title,detail){state.history.unshift({id:'h_'+Date.now()+'_'+Math.random().toString(16).slice(2),ts:Date.now(),title,detail,changes:[]});state.history=state.history.slice(0,80);saveHistory();renderHistory()}
-function addChangeHistory(scope, productId, before, after, origin='manual'){
-  before = Number(before||0); after = Number(after||0);
-  if(before===after) return;
-  const now = Date.now();
-  const title = scopeLabel(scope) + ' modifié';
-  let entry = state.history.find(h => h && h.groupOpen === true && h.scope === scope && (now - Number(h.ts||0)) < 20*60*1000);
-  if(!entry){
-    entry = {id:'h_'+now+'_'+Math.random().toString(16).slice(2),ts:now,scope,origin,groupOpen:true,title,detail:'Modification en cours',changes:[]};
-    state.history.unshift(entry);
-  }
-  entry.ts = now;
-  entry.title = title;
-  entry.detail = 'Cliquez pour voir le détail avant / après';
-  const existing = entry.changes.find(c=>c.id===productId);
-  if(existing){ existing.after = after; existing.delta = existing.after - existing.before; }
-  else { entry.changes.push({id:productId,name:productName(productId),before,after,delta:after-before}); }
-  entry.changes = entry.changes.filter(c=>Number(c.delta)!==0);
-  if(!entry.changes.length) state.history = state.history.filter(h=>h.id!==entry.id);
-  state.history = state.history.slice(0,80);
-  saveHistory();
-  renderHistory();
-}
-function closeHistoryGroups(scope){state.history.forEach(h=>{if(h && h.groupOpen && (!scope || h.scope===scope)) h.groupOpen=false;});saveHistory();}
-function qty(scope,id){return Number(state[scope][id]||0)}
-function rememberChange(scope,id,before,after){
-  if(!Object.hasOwn(state.baseline[scope],id))state.baseline[scope][id]=before;
-  const dirty=scope==='vehicle'?state.dirtyVehicle:state.dirtyLocal;
-  if(after===state.baseline[scope][id])dirty.delete(id);else dirty.add(id);
-}
-function setQty(scope,id,val,log=true){const old=qty(scope,id);const n=Math.max(0,Math.min(99999,Math.round(Number(val)||0)));rememberChange(scope,id,old,n);state[scope][id]=n;if(log&&old!==n)addChangeHistory(scope,id,old,n,'manual');persistLocal();renderAll()}
-function persistLocal(){localStorage.setItem('adn66_stock_work_v2',JSON.stringify({vehicle:state.vehicle,local:state.local,baseline:state.baseline,dirtyVehicle:[...state.dirtyVehicle],dirtyLocal:[...state.dirtyLocal],protocol:3}))}
-function loadLocalWork(){try{const w=JSON.parse(localStorage.getItem('adn66_stock_work_v2')||'{}');if(w.vehicle)state.vehicle={...state.vehicle,...w.vehicle};if(w.local)state.local={...state.local,...w.local};for(const scope of ['vehicle','local']){if(w.baseline?.[scope])state.baseline[scope]={...w.baseline[scope]};const key=scope==='vehicle'?'dirtyVehicle':'dirtyLocal';state[key]=new Set((w[key]||[]).filter(id=>Number.isSafeInteger(state.baseline[scope][id])&&state[scope][id]!==state.baseline[scope][id]));}}catch(e){}}
-function stockStatus(q){if(q<=0)return '<span class="pill bad">Rupture</span>';if(q<3)return '<span class="pill warn">Faible</span>';return '<span class="pill ok">OK</span>'} function imgTag(p){return `<img src="${imgUrl(p.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='./assets/placeholder.svg'">`}
-function stats(scope){const vals=products.map(p=>qty(scope,p.id));const total=vals.reduce((a,b)=>a+b,0),low=vals.filter(v=>v>0&&v<3).length,zero=vals.filter(v=>v<=0).length;return `<div class="stat"><b>${total}</b><span>Total</span></div><div class="stat"><b>${low}</b><span>Faible</span></div><div class="stat"><b>${zero}</b><span>Rupture</span></div>`}
-function renderProductGrid(elId,scope,term=''){const t=term.trim().toLowerCase();const list=products.filter(p=>!t||(p.name+' '+p.category).toLowerCase().includes(t));$('#'+elId).innerHTML=list.map(p=>`<article class="prod"><div class="prodImg">${imgTag(p)}</div><h3>${esc(p.name)}</h3>${window.wixBadge?window.wixBadge(p.id):''}<div class="meta"><span>${CAT_LABELS[p.category]||p.category}</span><span class="price">${p.price} €</span></div><div class="meta"><span>${stockStatus(qty(scope,p.id))}</span><span>${scope==='vehicle'?'Véhicule':'Local'}</span></div><div class="qtyLine"><button class="qtyBtn" data-scope="${scope}" data-id="${p.id}" data-delta="-1">−</button><div class="qtyVal">${qty(scope,p.id)}</div><button class="qtyBtn" data-scope="${scope}" data-id="${p.id}" data-delta="1">+</button></div></article>`).join('')||'<div class="empty">Aucun produit</div>'}
-function renderOverview(){const term=$('#searchOverview')?.value?.trim().toLowerCase()||'';const list=products.filter(p=>!term||(p.name+' '+p.category).toLowerCase().includes(term));const totalAll=products.reduce((s,p)=>s+qty('vehicle',p.id)+qty('local',p.id),0);$('#statsOverview').innerHTML=`<div class="stat"><b>${totalAll}</b><span>Total général</span></div><div class="stat"><b>${products.reduce((s,p)=>s+qty('vehicle',p.id),0)}</b><span>Véhicule</span></div><div class="stat"><b>${products.reduce((s,p)=>s+qty('local',p.id),0)}</b><span>Local</span></div>`;$('#overviewList').innerHTML=list.map(p=>{const v=qty('vehicle',p.id),l=qty('local',p.id),tot=v+l;return `<div class="over"><div>${imgTag(p)}</div><div><h3>${esc(p.name)}</h3><p>${CAT_LABELS[p.category]} • Véhicule ${v} • Local ${l}</p></div><div class="total"><b>${tot}</b><span>total</span>${stockStatus(tot)}</div></div>`}).join('')}
-function renderCameraRows(){const zones=[['Vodka',['poliakov','absolut','ciroc_classic','ciroc_redberry','ciroc_pomme']],['Whisky',['william_peel','label_5','ballantines','jack_old7','jack_honey']],['Rhum',['old_nick_darkwood','captain_morgan','havana_especial','saint_james_blanc','trois_rivieres','havana_3ans']],['Vin / Pastis',['xv_catalan_rose','xv_catalan_blanc','xv_catalan_rouge','muscat','ricard','pastis_51']],['Softs',['oasis_tropical','schweppes_tonic','perrier','perrier_citron','crazy_tiger','jus_pomme','jus_orange','jus_ananas']],['Autres',['get_27','jagermeister','gibsons_gin','gordons_gin','tequila_sanjose','verre_whisky']]];$('#cameraRows').innerHTML=zones.map(([name,ids])=>{const total=ids.reduce((s,id)=>s+qty('local',id),0);return `<div class="zoneRow"><div><b>${name}</b><span>Stock local actuel : ${total}</span></div><input type="number" min="0" value="${total}" data-zone="${esc(name)}" data-zone-ids="${ids.join(',')}"></div>`}).join('')}
-function renderHistory(){
-  const list = state.history || [];
-  $('#historyList').innerHTML = list.length ? list.map(h=>{
-    const n = Array.isArray(h.changes) ? h.changes.length : 0;
-    const delta = Array.isArray(h.changes) ? h.changes.reduce((s,c)=>s+Number(c.delta||0),0) : 0;
-    const badge = n ? `<small>${n} produit${n>1?'s':''} • ${delta>0?'+':''}${delta}</small>` : '';
-    return `<div class="hist" data-history-id="${esc(h.id||'')}"><div><b>${esc(h.title)}</b><p>${esc(h.detail||'')}</p>${badge}</div><time>${new Date(h.ts).toLocaleString('fr-FR')}</time></div>`;
-  }).join('') : '<div class="hist"><div><b>Historique vide</b><p>Aucune action enregistrée.</p></div></div>';
-}
-function openHistoryDetail(id){
-  const h = (state.history||[]).find(x=>String(x.id)===String(id));
-  if(!h) return;
-  const overlay = document.getElementById('historyDetailOverlay');
-  const title = document.getElementById('historyDetailTitle');
-  const sub = document.getElementById('historyDetailSub');
-  const body = document.getElementById('historyDetailBody');
-  if(!overlay || !title || !sub || !body) return;
-  title.textContent = h.title || 'Détail modification';
-  sub.textContent = new Date(h.ts).toLocaleString('fr-FR');
-  const changes = Array.isArray(h.changes) ? h.changes : [];
-  body.innerHTML = changes.length ? changes.map(c=>{
-    const p = productObj(c.id);
-    const d = Number(c.delta||0);
-    const klass = d>0?'plus':(d<0?'minus':'zero');
-    const deltaTxt = d>0?('+'+d):String(d);
-    return `<div class="changeRow">
-      <img src="${imgUrl(p.id)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='./assets/placeholder.svg'">
-      <div><b>${esc(c.name||p.name||c.id)}</b><span>Avant : ${Number(c.before||0)} • Après : ${Number(c.after||0)}</span></div>
-      <div class="deltaBadge ${klass}">${deltaTxt}</div>
-    </div>`;
-  }).join('') : '<div class="changeRow"><div></div><div><b>Aucun détail</b><span>Cette action ne contient pas de modification produit.</span></div><div class="deltaBadge zero">0</div></div>';
-  overlay.classList.add('show');
-  overlay.setAttribute('aria-hidden','false');
-}
-function closeHistoryDetail(){
-  const overlay = document.getElementById('historyDetailOverlay');
-  if(overlay){overlay.classList.remove('show');overlay.setAttribute('aria-hidden','true');}
-}
-function renderAll(){$('#statsVehicle').innerHTML=stats('vehicle');$('#statsLocal').innerHTML=stats('local');renderProductGrid('vehicleProducts','vehicle',$('#searchVehicule')?.value||'');renderProductGrid('localProducts','local',$('#searchLocal')?.value||'');renderOverview();renderCameraRows();renderHistory();updateSyncLabel()}
-function updateSyncLabel(){const n=state.dirtyVehicle.size+state.dirtyLocal.size;$('#syncLabel').textContent=n?`${n} modif.`:'Wix'}
-function snapshot(scope){return {version:1,scope:scope==='vehicle'?'vehicule':'local',updatedAt:new Date().toISOString(),items:products.map(p=>({id:p.id,qty:qty(scope,p.id)}))}}
-async function loadSnapshot(path){
-  for(const url of ['./'+path+'?t='+Date.now(),'https://bullyto.github.io/outil/apps/stock/'+path+'?t='+Date.now()]){
-    try{const response=await fetch(url,{cache:'no-store'});if(response.ok){const data=await response.json();if(Array.isArray(data.items)&&data.items.length)return data;}}catch{}
-  }
-  throw new Error('Stock publié inaccessible.');
-}
-function mergeRemote(scope,data){
-  if(!Array.isArray(data?.items)||!data.items.length)throw new Error('Stock '+scope+' incomplet.');
-  const dirty=scope==='vehicle'?state.dirtyVehicle:state.dirtyLocal;
-  for(const item of data.items){
-    if(!item||typeof item.id!=='string'||!Number.isSafeInteger(item.qty)||item.qty<0||item.qty>99999)throw new Error('Quantité Wix invalide.');
-    let inflight;try{inflight=JSON.parse(localStorage.getItem('adn66_stock_publish_v3')||'null');}catch{}
-    if(dirty.has(item.id)&&inflight?.delta?.[scope]?.some(e=>e.id===item.id))continue;
-    const before=state.baseline[scope][item.id],adjustment=dirty.has(item.id)&&Number.isSafeInteger(before)?qty(scope,item.id)-before:0;
-    state.baseline[scope][item.id]=item.qty;
-    state[scope][item.id]=Math.max(0,Math.min(99999,item.qty+adjustment));
-    if(state[scope][item.id]===item.qty)dirty.delete(item.id);
-  }
-}
-async function reloadAll(silent=false){
-  try{
-    const data=await workerLoad();
-    mergeRemote('vehicle',data.vehicle);mergeRemote('local',data.local);persistLocal();
-    if(!silent)addHistory('Stocks Wix actualisés','Les ajustements en attente sont conservés.');renderAll();return data;
-  }catch(error){renderAll();if(!silent)toast('Chargement Wix impossible : '+error.message);window.wixLoadError?.(error);return false;}
-}
-function getPublishKey(){try{const k=localStorage.getItem(KEY_STORE);if(k)return k;const legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'{}');return legacy.pin||''}catch(e){return ''}}
-function setPublishKey(k){localStorage.setItem(KEY_STORE,String(k||'').trim())}
-function openPublishSheet(){$('#publishKey').value=getPublishKey();$('#publishSheet').classList.add('show')}
-function closePublishSheet(){$('#publishSheet').classList.remove('show')}
-
-function showPublishLoading(title='Publication en cours', text='Veuillez patienter, le stock est envoyé vers Cloudflare puis GitHub.'){
-  const box=document.getElementById('publishOverlay');
-  const t=document.getElementById('publishOverlayTitle');
-  const p=document.getElementById('publishOverlayText');
-  if(t)t.textContent=title;
-  if(p)p.textContent=text;
-  if(box){box.classList.add('show');box.setAttribute('aria-hidden','false');}
-}
-function hidePublishLoading(){
-  const box=document.getElementById('publishOverlay');
-  if(box){box.classList.remove('show');box.setAttribute('aria-hidden','true');}
-}
-
-async function workerLoad(){
-  const pin=getPublishKey(),saved=localStorage.getItem('adn66_wix_stock_source_v1'),wixSource=['vehicle','local','both'].includes(saved)?saved:'both';
-  const r=await fetch(STOCK_WORKER_URL+'/api/stock/load',{method:pin?'POST':'GET',cache:'no-store',...(pin?{headers:{'Content-Type':'application/json'},body:JSON.stringify({pin,wixSource})}:{})});
-  const j=await r.json().catch(()=>null);
-  if(!r.ok||!j||j.ok!==true||j.version!=='stock-wix-v3')throw new Error(j?.message||'La liaison Stock Wix version 3 doit être déployée.');
-  window.lastWixView=j;window.applyWixView?.(j);return j;
-}
-
-async function workerPublish(scope){
-  const pin = getPublishKey();
-  if(!pin){openPublishSheet();toast('Mot de passe obligatoire.');return null;}
-  const content = {};
-  if(scope==='vehicle' || scope==='all') content.vehicle = snapshot('vehicle');
-  if(scope==='local' || scope==='all') content.local = snapshot('local');
-  const r = await fetch(STOCK_WORKER_URL + '/api/stock/publish', {
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({pin, scope, content})
-  });
-  const txt = await r.text();
-  let j = null;
-  try{ j = JSON.parse(txt); }catch(e){}
-  if(!r.ok || !j || j.ok !== true){
-    throw new Error(((j && j.error) ? String(j.error) : '') + ((j && j.message) ? ' — ' + String(j.message) : '') || ('HTTP ' + r.status));
-  }
-  return j;
-}
-
-let publicationInProgress=false;
-async function publish(scope){
-  if(publicationInProgress)return;
-  publicationInProgress=true;
-  try{
-    const label = scope==='all' ? 'Publication complète' : (scope==='vehicle' ? 'Publication véhicule' : 'Publication local');
-    showPublishLoading(label, 'Chargement des dernières quantités Wix...');
-    const result = await workerPublish(scope);
-    if(!result){hidePublishLoading();return;}
-    if(scope==='vehicle'||scope==='all'){ state.dirtyVehicle.clear(); closeHistoryGroups('vehicle'); }
-    if(scope==='local'||scope==='all'){ state.dirtyLocal.clear(); closeHistoryGroups('local'); }
-    persistLocal();
-    addHistory('Publication Cloudflare', scope==='all'?'Véhicule + local publiés via Worker.':(scope==='vehicle'?'Véhicule publié via Worker.':'Local publié via Worker.'));
-    renderAll();
-    hidePublishLoading();
-    toast(result.wix?.warning ? 'Stock relu ; détail à consulter.' : result.wix?.confirmed ? 'Quantités relues dans Wix ✅' : 'Stocks enregistrés.');
-  }catch(e){
-    hidePublishLoading();
-    console.error(e);
-    const msg = String(e.message || e);
-    if(msg.includes('PIN_INVALID') || msg.includes('401')) openPublishSheet();
-    toast('Erreur publication : '+msg);
-  }finally{publicationInProgress=false;}
-}
-document.addEventListener('click',e=>{const tab=e.target.closest('.tab');if(tab){$all('.tab').forEach(b=>b.classList.remove('active'));$all('.panel').forEach(p=>p.classList.remove('active'));tab.classList.add('active');$('#'+tab.dataset.tab).classList.add('active')}const q=e.target.closest('.qtyBtn');if(q){setQty(q.dataset.scope,q.dataset.id,qty(q.dataset.scope,q.dataset.id)+Number(q.dataset.delta||0))}const pub=e.target.closest('[data-publish]');if(pub)publish(pub.dataset.publish)})
-$('#searchVehicule').addEventListener('input',()=>renderProductGrid('vehicleProducts','vehicle',$('#searchVehicule').value));$('#searchLocal').addEventListener('input',()=>renderProductGrid('localProducts','local',$('#searchLocal').value));$('#searchOverview').addEventListener('input',renderOverview);$('#reloadAll').addEventListener('click',()=>reloadAll());$('#reloadAll2').addEventListener('click',()=>reloadAll());$('#openPublishSettings').addEventListener('click',openPublishSheet);$('#closePublish').addEventListener('click',closePublishSheet);$('#savePublishKey').addEventListener('click',()=>{setPublishKey($('#publishKey').value);closePublishSheet();toast('Clé enregistrée ✅')});$('#clearPublishKey').addEventListener('click',()=>{localStorage.removeItem(KEY_STORE);$('#publishKey').value='';toast('Clé effacée.')});$('#clearHistory').addEventListener('click',()=>{if(confirm('Vider l’historique ?')){state.history=[];localStorage.setItem('adn66_stock_history_v2','[]');renderHistory()}})
-let cameraStream=null;$('#startCamera').addEventListener('click',async()=>{try{cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('#cameraVideo').srcObject=cameraStream;$('#cameraVideo').style.display='block';$('#cameraFallback').style.display='none';addHistory('Caméra lancée','Flux navigateur actif.')}catch(e){toast('Caméra indisponible : mode image bêta.');addHistory('Caméra indisponible','Image bêta affichée.')}});$('#stopCamera').addEventListener('click',()=>{if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;$('#cameraVideo').style.display='none';$('#cameraFallback').style.display='block';addHistory('Caméra arrêtée','Retour image bêta.')});$('#toggleRealtime').addEventListener('click',()=>{state.realtime=!state.realtime;$('#toggleRealtime').textContent='Temps réel '+(state.realtime?'ON':'OFF');$('#toggleRealtime').className='btn '+(state.realtime?'green':'');addHistory('Temps réel '+(state.realtime?'activé':'désactivé'),'Caméra')});$('#simulateScan').addEventListener('click',()=>{document.querySelectorAll('[data-zone-ids]').forEach(inp=>{const ids=inp.dataset.zoneIds.split(',');const detected=Math.max(0,Number(inp.value||0)+Math.floor(Math.random()*3)-1);inp.value=detected;applyZone(ids,detected)});addHistory('Comptage caméra simulé','Stock local mis à jour.');renderAll()});document.addEventListener('input',e=>{const inp=e.target.closest('[data-zone-ids]');if(inp&&state.realtime){applyZone(inp.dataset.zoneIds.split(','),Number(inp.value||0));addHistory('Comptage caméra','Zone '+inp.dataset.zone+' mise à jour.');renderAll()}});function applyZone(ids,detected){detected=Math.max(0,Math.round(Number(detected)||0));const current=ids.reduce((s,id)=>s+qty('local',id),0);if(!ids.length)return;let remain=detected;ids.forEach((id,i)=>{const old=qty('local',id);let val=i===ids.length-1?remain:Math.round(detected*((old||1)/(current||ids.length)));remain-=val;val=Math.max(0,val);val=Math.min(99999,val);rememberChange('local',id,old,val);state.local[id]=val;if(old!==val)addChangeHistory('camera',id,old,val,'camera')});persistLocal()}
-
-document.addEventListener('click',e=>{
-  const h=e.target.closest('[data-history-id]');
-  if(h) openHistoryDetail(h.dataset.historyId);
-});
-document.getElementById('historyDetailClose')?.addEventListener('click',closeHistoryDetail);
-document.getElementById('historyDetailOverlay')?.addEventListener('click',e=>{if(e.target.id==='historyDetailOverlay')closeHistoryDetail();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHistoryDetail();});
-
-loadLocalWork();const stockReady=reloadAll(true).finally(()=>renderAll());if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script>
-<script src="./wix-stock.js"></script>
+<script src="./config.js"></script>
+<script type="module" src="./app.js?v=adn66-refonte-20260608"></script>
+<script type="module" src="./admin.js?v=adn66-rapports-20261228"></script>
+<script src="./admin-gate.js?v=adn66-refonte-20260608"></script>
 </body>
 </html>
