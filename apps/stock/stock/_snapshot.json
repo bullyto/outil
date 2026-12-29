@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T21:23:15.351Z",
+  "updatedAt": "2026-12-29T21:24:46.081Z",
   "items": [
     {
       "id": "cacahuette",
@@ -137,7 +137,7 @@
     },
     {
       "id": "muscat",
-      "qty": 0
+      "qty": 3
     },
     {
       "id": "oasis_tropical",
@@ -173,7 +173,7 @@
     },
     {
       "id": "verre_whisky",
-      "qty": 0
+      "qty": 10
     },
     {
       "id": "glacons_1kg",
