@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T21:22:44.002Z",
+  "updatedAt": "2026-12-29T21:23:15.351Z",
   "items": [
     {
       "id": "cacahuette",
@@ -141,15 +141,15 @@
     },
     {
       "id": "oasis_tropical",
-      "qty": 2
+      "qty": 4
     },
     {
       "id": "schweppes_tonic",
-      "qty": 0
+      "qty": 4
     },
     {
       "id": "perrier",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "perrier_citron",
@@ -157,11 +157,11 @@
     },
     {
       "id": "crazy_tiger",
-      "qty": 0
+      "qty": 30
     },
     {
       "id": "jus_pomme",
-      "qty": 0
+      "qty": 1
     },
     {
       "id": "jus_orange",
@@ -169,7 +169,7 @@
     },
     {
       "id": "jus_ananas",
-      "qty": 0
+      "qty": 2
     },
     {
       "id": "verre_whisky",
@@ -181,11 +181,11 @@
     },
     {
       "id": "ethylotest_05",
-      "qty": 0
+      "qty": 1
     },
     {
       "id": "ethylotest_02",
-      "qty": 0
+      "qty": 1
     }
   ]
 }
