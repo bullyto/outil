@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "local",
-  "updatedAt": "2026-12-29T20:47:43.651Z",
+  "updatedAt": "2026-12-29T21:22:44.002Z",
   "items": [
     {
       "id": "cacahuette",
@@ -174,6 +174,18 @@
     {
       "id": "verre_whisky",
       "qty": 31
+    },
+    {
+      "id": "glacons_1kg",
+      "qty": 0
+    },
+    {
+      "id": "ethylotest_05",
+      "qty": 0
+    },
+    {
+      "id": "ethylotest_02",
+      "qty": 0
     }
   ]
 }
