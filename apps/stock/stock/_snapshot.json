@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T20:43:50.120Z",
+  "updatedAt": "2026-12-29T20:44:56.253Z",
   "items": [
     {
       "id": "cacahuette",
@@ -69,7 +69,7 @@
     },
     {
       "id": "jack_honey",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "old_nick_darkwood",
@@ -77,11 +77,11 @@
     },
     {
       "id": "captain_morgan",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "havana_especial",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "saint_james_blanc",
@@ -93,23 +93,23 @@
     },
     {
       "id": "havana_3ans",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "get_27",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "jagermeister",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "gibsons_gin",
-      "qty": 0
+      "qty": 2
     },
     {
       "id": "gordons_gin",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "tequila_sanjose",
@@ -117,11 +117,11 @@
     },
     {
       "id": "ricard",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "pastis_51",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "xv_catalan_rose",
@@ -133,7 +133,7 @@
     },
     {
       "id": "xv_catalan_rouge",
-      "qty": 0
+      "qty": 10
     },
     {
       "id": "muscat",
@@ -141,7 +141,7 @@
     },
     {
       "id": "oasis_tropical",
-      "qty": 0
+      "qty": 2
     },
     {
       "id": "schweppes_tonic",
