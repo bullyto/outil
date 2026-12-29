@@ -1,27 +1,27 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T15:18:16.947Z",
+  "updatedAt": "2026-12-29T20:27:39.862Z",
   "items": [
     {
       "id": "cacahuette",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "bretzel",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "curly",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "chips",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "monster_munch",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "dragibus",
@@ -33,11 +33,11 @@
     },
     {
       "id": "poliakov",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "absolut",
-      "qty": 4
+      "qty": 0
     },
     {
       "id": "ciroc_classic",
@@ -53,19 +53,19 @@
     },
     {
       "id": "william_peel",
-      "qty": 2
+      "qty": 0
     },
     {
       "id": "label_5",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "ballantines",
-      "qty": 5
+      "qty": 0
     },
     {
       "id": "jack_old7",
-      "qty": 4
+      "qty": 0
     },
     {
       "id": "jack_honey",
@@ -77,11 +77,11 @@
     },
     {
       "id": "captain_morgan",
-      "qty": 4
+      "qty": 0
     },
     {
       "id": "havana_especial",
-      "qty": 5
+      "qty": 0
     },
     {
       "id": "saint_james_blanc",
@@ -93,15 +93,15 @@
     },
     {
       "id": "havana_3ans",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "get_27",
-      "qty": 2
+      "qty": 0
     },
     {
       "id": "jagermeister",
-      "qty": 3
+      "qty": 0
     },
     {
       "id": "gibsons_gin",
@@ -117,7 +117,7 @@
     },
     {
       "id": "ricard",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "pastis_51",
@@ -125,27 +125,27 @@
     },
     {
       "id": "xv_catalan_rose",
-      "qty": 3
+      "qty": 0
     },
     {
       "id": "xv_catalan_blanc",
-      "qty": 2
+      "qty": 0
     },
     {
       "id": "xv_catalan_rouge",
-      "qty": 5
+      "qty": 0
     },
     {
       "id": "muscat",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "oasis_tropical",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "schweppes_tonic",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "perrier",
@@ -157,23 +157,23 @@
     },
     {
       "id": "crazy_tiger",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "jus_pomme",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "jus_orange",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "jus_ananas",
-      "qty": 1
+      "qty": 0
     },
     {
       "id": "verre_whisky",
-      "qty": 1
+      "qty": 0
     }
   ]
 }
