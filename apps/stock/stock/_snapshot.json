@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T20:40:40.595Z",
+  "updatedAt": "2026-12-29T20:42:05.190Z",
   "items": [
     {
       "id": "cacahuette",
@@ -9,27 +9,27 @@
     },
     {
       "id": "bretzel",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "curly",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "chips",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "monster_munch",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "dragibus",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "fraise_tagada",
-      "qty": 0
+      "qty": 5
     },
     {
       "id": "poliakov",
