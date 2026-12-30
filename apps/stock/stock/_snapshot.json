@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-29T21:24:46.081Z",
+  "updatedAt": "2026-12-30T23:30:09.830Z",
   "items": [
     {
       "id": "cacahuette",
@@ -61,7 +61,7 @@
     },
     {
       "id": "ballantines",
-      "qty": 5
+      "qty": 4
     },
     {
       "id": "jack_old7",
