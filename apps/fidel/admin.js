@@ -347,7 +347,7 @@ async function manualGoogleReward(client){
     setMainStatus('Ajout manuel du tampon Google…');
     const r = await postGoogleReviewRoute('/admin/google-review/manual-reward', {client_id:cid});
     const points = r && (r.points ?? r.total_points ?? r.current_points);
-    if(points !== undefined) setClient(cid, {...client, points});
+    if(points !== undefined){ setClient(cid, {...client, points}); updateClientAfterPoints(cid,points,r.goal||8); }
     setApiState(true, 'Tampon Google ✅');
     showPointResult(cid, {...client, points: points ?? client.points}, points ?? client.points, Number(points ?? client.points) >= 8, 'Tampon Google ajouté manuellement.');
     try{ await loadGoogleReviews(); }catch(_){}
@@ -477,91 +477,307 @@ async function loadGoogleReviews(){
     setMainStatus('Avis Google indisponible pour le moment.');
   }
 }
-function renderHibairMini(it){
-  ensureHibairAdminStyles();
-  const g = getGameInfo(it);
-  const fd = getFreeDeliveryInfo(it);
-  const wheel = getWheelInfo(it);
-  const hasWheel = !!wheel.has_claim;
-  const hasGame = !!g.has_played;
-  const best = (g.best_score !== null && g.best_score !== undefined) ? Number(g.best_score || 0) : null;
-  const stampAt = g.reward_stamp_claimed_at || (it.rewards && it.rewards.GAME_25) || null;
-  const deliveryClaimAt = g.free_delivery_claimed_at || (it.rewards && it.rewards.GAME_35) || null;
-  const fdActive = !!fd.active;
-  const fdTxt = fdActive ? `Active · ${msLeftLabel(fd.expires_at)}` : (fd.expires_at ? `Expirée le ${formatDateTime(fd.expires_at)}` : 'Non');
-  const gr = getGoogleReviewInfo(it);
-  const grClass = googleReviewStatusClass(gr);
-  return `
-    <div class="hibair-mini">
-      <div class="hibair-line"><span>🎮 Hib’air Drink</span><b class="${hasGame ? 'ok' : 'off'}">${hasGame ? 'Oui' : 'Non'}${hasGame && best !== null ? ' · Score max '+best : ''}</b></div>
-      <div class="hibair-line"><span>🚚 Livraison offerte</span><b class="${fdActive ? 'ok' : 'off'}">${escapeHtml(fdTxt)}</b></div>
-      <div class="hibair-line"><span>🎡 Roue de la chance</span><b class="${hasWheel ? 'ok' : 'off'}">${hasWheel ? escapeHtml(wheelRewardShortLabel(wheel)) : 'Non'}</b></div>
-      <div class="hibair-line"><span>⭐ Avis Google</span><b class="${grClass}">${escapeHtml(googleReviewShortLine(it))}</b></div>
-      <div class="hibair-badges">
-        ${stampAt ? '<span class="hibair-badge game">+1 jeu débloqué</span>' : '<span class="hibair-badge">+1 jeu non réclamé</span>'}
-        ${deliveryClaimAt ? '<span class="hibair-badge game">Palier 35 réclamé</span>' : '<span class="hibair-badge">Palier 35 non réclamé</span>'}
-        ${fdActive ? '<span class="hibair-badge active">Livraison active</span>' : ''}
-        ${hasWheel ? '<span class="hibair-badge wheel">Roue : '+escapeHtml(wheelRewardShortLabel(wheel))+'</span>' : '<span class="hibair-badge">Roue non jouée</span>'}
-        ${gr.status && gr.status !== 'none' ? '<span class="hibair-badge '+(grClass === 'ok' ? 'active' : grClass === 'warn' ? 'wheel' : '')+'">Avis Google : '+escapeHtml(googleReviewStatusLabel(gr))+'</span>' : '<span class="hibair-badge">Avis Google aucun</span>'}
-      </div>
-    </div>`;
+/* ADN66 : fiches clients, suivi Wallet et statistiques. Pas de données en localStorage. */
+const walletInfo = new Map();
+const walletRequests = new Map();
+let historyClients = [];
+let searchClients = [];
+let historyLoading = false;
+let historyLoaded = false;
+let historyComplete = false;
+let walletBulkLoading = false;
+
+function cardId(it){ return String(it.client_id || it.id || it.cid || ''); }
+function walletStatus(id){
+  const known=walletInfo.get(id)?.status;
+  return walletRequests.has(id) ? 'checking' : (['added','not_added','pending','unavailable'].includes(known)?known:'pending');
 }
-function showClientDetails(it){
-  const cid = it.client_id || it.id || it.cid || currentClient.id || '';
-  const g = getGameInfo(it);
-  const fd = getFreeDeliveryInfo(it);
-  const wheel = getWheelInfo(it);
-  const stampAt = g.reward_stamp_claimed_at || (it.rewards && it.rewards.GAME_25) || null;
-  const deliveryClaimAt = g.free_delivery_claimed_at || (it.rewards && it.rewards.GAME_35) || null;
-  const hasGame = !!g.has_played;
-  const complete = isCompleteCard(it.points);
-  const body = `
-    <div class="hibair-detail-grid">
-      <div class="hibair-detail-title">Client</div>
-      <div class="hibair-detail-row"><span>Nom</span><b>${escapeHtml(it.name || 'Client')}</b></div>
-      <div class="hibair-detail-row"><span>Téléphone</span><b>${escapeHtml(displayPhone(rawPhoneForClient(it), it.phone_last4))}</b></div>
-      <div class="hibair-detail-row"><span>Carte</span><b>${escapeHtml(pointsLabel(it.points))}</b></div>
-      ${complete ? '<div class="hibair-detail-row"><span>Action disponible</span><b>Remise à 0 possible</b></div>' : ''}
-      <div class="hibair-detail-row"><span>Créée le</span><b>${escapeHtml(formatDateTimeSeconds(it.created_at))}</b></div>
-      <div class="hibair-detail-row"><span>Dernière mise à jour</span><b>${escapeHtml(formatDateTimeSeconds(it.updated_at))}</b></div>
-      <div class="hibair-detail-title">Hib’air Drink</div>
-      <div class="hibair-detail-row"><span>A joué</span><b>${hasGame ? 'Oui' : 'Non'}</b></div>
-      <div class="hibair-detail-row"><span>Pseudo jeu</span><b>${escapeHtml(g.public_name || '—')}</b></div>
-      <div class="hibair-detail-row"><span>Meilleur score</span><b>${g.best_score !== undefined && g.best_score !== null ? Number(g.best_score || 0) : '—'}</b></div>
-      <div class="hibair-detail-row"><span>Dernier score</span><b>${g.last_score !== undefined && g.last_score !== null ? Number(g.last_score || 0) : '—'}</b></div>
-      <div class="hibair-detail-row"><span>Dernière partie</span><b>${escapeHtml(formatDateTimeSeconds(g.last_played_at))}</b></div>
-      <div class="hibair-detail-title">Roue de la chance</div>
-      <div class="hibair-detail-row"><span>A tourné / récupéré</span><b>${wheel.has_claim ? 'Oui' : 'Non'}</b></div>
-      <div class="hibair-detail-row"><span>Gain obtenu</span><b>${escapeHtml(wheelRewardNiceLabel(wheel))}</b></div>
-      <div class="hibair-detail-row"><span>Date du gain</span><b>${escapeHtml(formatDateTimeSeconds(wheel.claimed_at))}</b></div>
-      <div class="hibair-detail-row"><span>ID gain roue</span><b>${escapeHtml(wheel.reward_id || '—')}</b></div>
-      <div class="hibair-detail-title">Récompenses jeu</div>
-      <div class="hibair-detail-row"><span>+1 tampon jeu</span><b>${stampAt ? 'Oui · '+escapeHtml(formatDateTime(stampAt)) : 'Non'}</b></div>
-      <div class="hibair-detail-row"><span>Livraison offerte gagnée</span><b>${deliveryClaimAt ? 'Oui · '+escapeHtml(formatDateTime(deliveryClaimAt)) : 'Non'}</b></div>
-      <div class="hibair-detail-title">Livraison offerte</div>
-      <div class="hibair-detail-row"><span>Statut</span><b>${fd.active ? 'Active' : (fd.expires_at ? 'Expirée' : 'Non')}</b></div>
-      <div class="hibair-detail-row"><span>Activée le</span><b>${escapeHtml(formatDateTime(fd.starts_at || fd.created_at))}</b></div>
-      <div class="hibair-detail-row"><span>Expire le</span><b>${escapeHtml(formatDateTimeSeconds(fd.expires_at))}</b></div>
-      <div class="hibair-detail-row"><span>Temps restant</span><b>${fd.active ? escapeHtml(msLeftLabel(fd.expires_at)) : '—'}</b></div>
-      ${renderGoogleReviewDetails(it)}
-      <div class="hibair-detail-title">ID</div>
-      <div class="mono" style="font-size:11px;color:var(--soft);overflow-wrap:anywhere">${escapeHtml(cid)}</div>
+const walletLabels = {
+  added:'Ajoutée', not_added:'Non ajoutée', pending:'À vérifier',
+  unavailable:'Indisponible', checking:'Vérification…'
+};
+function walletPillContent(id){
+  const status = walletStatus(id);
+  return {status, label:walletLabels[status] || walletLabels.pending};
+}
+function walletDetailMarkup(id){
+  const w = walletInfo.get(id) || {};
+  const st = walletPillContent(id);
+  const checkDate = w.checked_at ? formatDateTimeSeconds(w.checked_at) : '—';
+  const states = {ACTIVE:'Active', INACTIVE:'Inactive', EXPIRED:'Expirée', COMPLETED:'Complète'};
+  const syncs = {not_linked:'Sans référence D1', object_missing:'Objet absent chez Google', error:'Erreur de synchronisation', pending:'En attente', synced:'À jour (D1)'};
+  const pref = w.notifications;
+  const notification = (k) => !pref ? '—' : !pref.enabled ? 'Service désactivé' : pref[k] ? 'Activées' : 'Désactivées';
+  const note = {
+    has_users_missing:'Google a retourné la carte sans statut d’ajout exploitable.',
+    object_not_found:'Aucun objet correspondant trouvé chez Google.',
+    wallet_not_configured:'Google Wallet n’est pas configuré côté Worker.',
+    issuer_changed:'La référence D1 appartient à un autre émetteur.',
+    google_unavailable:'Google Wallet n’a pas répondu correctement.',
+    google_response_unexpected:'Réponse Google non exploitable.',
+    request_failed:'Vérification indisponible. Vérifiez le Worker et réessayez.',
+    client_not_found:'Client introuvable dans la base.'
+  }[w.reason];
+  return `<div class="loyalty-wallet-head"><strong>Google Wallet</strong><span class="wallet-pill ${st.status}">${escapeHtml(st.label)}</span></div>
+    ${detailRow('Carte enregistrée', st.status==='checking'?'Vérification…': w.has_users===true?'Oui':w.has_users===false?'Non':'Non confirmé')}
+    ${detailRow('État de la carte', w.state ? (states[String(w.state).toUpperCase()] || w.state) : '—')}
+    ${detailRow('Référence D1', w.linked===true?'Présente':w.linked===false?'Absente':'—')}
+    ${detailRow('Synchronisation', syncs[w.sync] || '—')}
+    ${detailRow('Dernière synchronisation', formatDateTimeSeconds(w.synced_at))}
+    ${detailRow('Notifications tampons',notification('stamps'))}
+    ${detailRow('Notifications mensuelles',notification('monthly'))}
+    ${detailRow('Notifications personnalisées',pref?'Fonction retirée':'—')}
+    ${detailRow('Dernière vérification Google',checkDate + (w.cached?' · cache':''))}
+    ${note ? '<div class="hint wallet-note">'+escapeHtml(note)+'</div>':''}`;
+}
+function detailRow(label,value){
+  return `<div class="hibair-detail-row"><span>${escapeHtml(label)}</span><b>${escapeHtml(String(value ?? '—'))}</b></div>`;
+}
+function detailGroup(title,body,open=false){
+  return `<details class="loyalty-detail-group"${open?' open':''}><summary>${escapeHtml(title)}</summary><div class="loyalty-detail-content">${body}</div></details>`;
+}
+function stampProgress(it){
+  const raw = it.points;
+  const known = raw !== null && raw !== undefined && raw !== '' && Number.isFinite(Number(raw));
+  const points = known ? Math.max(0,Math.min(8,Math.floor(Number(raw)))) : 0;
+  return `<div class="stamp-progress" aria-label="${known?points+'/8 tampons':'Points inconnus'}">${Array.from({length:8},(_,i)=>`<span class="stamp-dot ${i<points?'filled':''}">${i<points?'✓':i===7?'★':'·'}</span>`).join('')}</div>
+    <div class="hint stamp-caption">${!known?'Nombre de points inconnu':points===8?'Carte complète · récompense disponible':(8-points)+' tampon'+(8-points===1?'':'s')+' avant la récompense'}</div>`;
+}
+function renderHibairMini(it){
+  const g = getGameInfo(it), fd = getFreeDeliveryInfo(it), wheel = getWheelInfo(it), gr=getGoogleReviewInfo(it);
+  const boxes = [
+    ['🎮 Hib’air Drink',g.has_played?'Score max : '+Number(g.best_score||0):'Non joué',g.has_played?'positive':''],
+    ['🚚 Livraison offerte',fd.active?'Active · '+msLeftLabel(fd.expires_at):fd.expires_at?'Expirée':'Non',fd.active?'positive':''],
+    ['🎡 Roue de la chance',wheel.has_claim?wheelRewardShortLabel(wheel):'Non jouée',wheel.has_claim?'positive':''],
+    ['⭐ Avis Google',googleReviewStatusLabel(gr),googleReviewStatusClass(gr)==='ok'?'positive':'']
+  ];
+  return `<div class="loyalty-mini-grid">${boxes.map(([l,v,c])=>`<div class="loyalty-mini"><span>${escapeHtml(l)}</span><b class="${c}">${escapeHtml(v)}</b></div>`).join('')}</div>
+    ${it.reward_choice?.status==='selected'?`<div class="loyalty-reward">🎁 Récompense choisie : <b>${escapeHtml(it.reward_choice.reward_label||'—')}</b></div>`:''}`;
+}
+function renderLoyaltyCard(it, mask=false){
+  const cid=cardId(it);
+  const card=document.createElement('article');
+  const complete=isCompleteCard(it.points);
+  const label=it.points==null?'—':Number(it.points)+'/8';
+  card.className='result-card loyalty-client-card';
+  card.dataset.clientId=cid;
+  card.innerHTML=`
+    <div class="loyalty-card-head">
+      <div class="loyalty-identity">
+        <div class="result-name">${escapeHtml(clientName(it))}</div>
+        <div class="result-meta mono">${escapeHtml(mask?maskPhone(rawPhoneForClient(it)):displayPhone(rawPhoneForClient(it),it.phone_last4))}</div>
+        <div class="result-meta">Créée le ${escapeHtml(formatDateTime(it.created_at))}</div>
+      </div>
+      <div class="loyalty-points"><strong>${escapeHtml(label)}</strong><span>Points fidélité</span></div>
+    </div>
+    ${stampProgress(it)}
+    <div class="loyalty-wallet-line"><span>Google Wallet</span><span class="wallet-pill pending" data-wallet-client="${escapeHtml(cid)}">À vérifier</span></div>
+    ${renderHibairMini(it)}
+    <div class="loyalty-actions">
+      <button class="loyalty-main ${complete?'danger':''}" data-action="main">${complete?'Remettre à 0':'+1 point de fidélité'}</button>
+      <button class="secondary small" data-action="details">Détails</button>
+      <button class="secondary small" data-action="qr">QR code</button>
+      <button class="secondary small" data-action="copy">Copier ID</button>
     </div>`;
-  const actions = [];
-  if(complete){
-    actions.push({label:'Remettre à 0', className:'danger', onClick:()=>confirmResetClient({...it, client_id:cid})});
-  }else{
-    actions.push({label:'Sélectionner', onClick:()=>{ setClient(cid, {name:it.name, phone:rawPhoneForClient(it), points:it.points}); setMainStatus('Client sélectionné depuis les détails.'); }});
-  }
-  actions.push({label:'Avis Google', secondary:true, onClick:()=>showGoogleReviewClientPanel({...it, client_id:cid})});
-  actions.push({label:'QR', secondary:true, onClick:()=>showRecoveryQr(cid, it)});
-  actions.push({label:'Fermer', secondary:true});
-  showSmart({
-    title:'Fiche client',
-    sub: it.name || 'Client fidélité',
-    body,
-    actions
+  card.querySelector('[data-action="main"]').addEventListener('click',()=>complete?confirmResetClient({...it,client_id:cid}):confirmStampClient({...it,client_id:cid}));
+  card.querySelector('[data-action="details"]').addEventListener('click',()=>showClientDetails({...it,client_id:cid}));
+  card.querySelector('[data-action="qr"]').addEventListener('click',()=>showRecoveryQr(cid,it));
+  card.querySelector('[data-action="copy"]').addEventListener('click',()=>copyText(cid,'ID copié.'));
+  return card;
+}
+
+function renderWalletStats(){
+  const stats=$('walletStats');
+  if(!stats) return;
+  const counts={added:0,not_added:0,unknown:0};
+  historyClients.forEach(it=>{
+    const s=walletStatus(cardId(it));
+    if(s==='added'||s==='not_added') counts[s]++;
+    else counts.unknown++;
   });
+  const n=historyClients.length;
+  const rate=n?counts.added/n*100:0;
+  const fmt=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1});
+  const val=(v)=>historyLoaded?String(v):'—';
+  stats.innerHTML=`<div class="wallet-kpi"><span>Cartes fidélité${historyComplete?'':' chargées'}</span><b>${val(n)}</b></div>
+    <div class="wallet-kpi"><span>Wallet ajoutées</span><b class="positive">${val(counts.added)}</b></div>
+    <div class="wallet-kpi"><span>Wallet non ajoutées</span><b>${val(counts.not_added)}</b></div>
+    <div class="wallet-kpi"><span>Non vérifiées / erreur</span><b class="uncertain">${val(counts.unknown)}</b></div>
+    <div class="wallet-adoption"><div><span>Adoption confirmée</span><b>${historyLoaded&&n?fmt.format(rate)+' %':'—'}</b></div><div class="wallet-bar"><i style="width:${rate}%"></i></div><small>${historyLoaded?(counts.unknown?'Minimum confirmé · '+counts.unknown+' statut(s) non confirmé(s)':'Sur les '+n+' cartes'+(historyComplete?'':' chargées')):'Chargez les cartes pour afficher les statistiques.'}</small></div>`;
+}
+function applyHistoryFilter(){
+  const filter=$('walletFilter')?.value || 'all';
+  const host=$('historyList');
+  if(!host) return;
+  let shown=0;
+  host.querySelectorAll('.loyalty-client-card').forEach(el=>{
+    const status=walletStatus(el.dataset.clientId);
+    const match=filter==='all'||(filter==='unknown'?!['added','not_added'].includes(status):status===filter);
+    el.hidden=!match;
+    if(match) shown++;
+  });
+  if($('walletFilterCount')) $('walletFilterCount').textContent=historyLoaded?`${shown} / ${historyClients.length} fiche(s)`:'';
+  if($('walletEmpty')) $('walletEmpty').hidden=!(historyLoaded&&historyClients.length>0&&shown===0);
+}
+function refreshWalletDisplays(){
+  document.querySelectorAll('[data-wallet-client]').forEach(el=>{
+    const status=walletPillContent(el.dataset.walletClient);
+    el.className='wallet-pill '+status.status;
+    el.textContent=status.label;
+  });
+  document.querySelectorAll('[data-wallet-detail]').forEach(el=>{
+    el.innerHTML=walletDetailMarkup(el.dataset.walletDetail);
+  });
+  renderWalletStats();
+  applyHistoryFilter();
+}
+async function checkWalletBatch(ids,key,force=false){
+  ids=[...new Set(ids.filter(Boolean))];
+  if(!ids.length) return;
+  const token=Symbol('wallet-request');
+  ids.forEach(id=>walletRequests.set(id,token));
+  refreshWalletDisplays();
+  try{
+    const r=await api('/admin/wallet/status?ids='+encodeURIComponent(ids.join(','))+(force?'&force=1':''),{method:'GET',headers:{'x-admin-key':key},signal:AbortSignal.timeout(115000)});
+    if(!r?.ok||!Array.isArray(r.items)) throw Error('wallet_response_invalid');
+    const map=new Map(r.items.map(w=>[w.client_id,w]));
+    ids.forEach(id=>{
+      if(walletRequests.get(id)!==token) return;
+      walletInfo.set(id,map.get(id)||{status:'unavailable',reason:'client_not_found'});
+    });
+  }catch(_){
+    ids.forEach(id=>{
+      if(walletRequests.get(id)===token) walletInfo.set(id,{status:'unavailable',reason:'request_failed'});
+    });
+  }finally{
+    ids.forEach(id=>{if(walletRequests.get(id)===token) walletRequests.delete(id);});
+    refreshWalletDisplays();
+  }
+}
+async function checkWalletClients(items,key,force=false){
+  const ids=[...new Set(items.map(cardId).filter(Boolean))];
+  // Lots de 8 maximum ; chaque réponse met à jour immédiatement les fiches et les compteurs.
+  for(let i=0;i<ids.length;i+=8){
+    if(getWorkerAdminKey()!==key) break;
+    await checkWalletBatch(ids.slice(i,i+8),key,force);
+  }
+}
+async function refreshAllWallet(){
+  if(walletBulkLoading||historyLoading) return;
+  const key=await requireAdminAccess();
+  if(!key||!historyClients.length) return;
+  walletBulkLoading=true;
+  const btn=$('btnWalletRefresh');
+  btn.disabled=true; btn.textContent='Vérification…';
+  try{await checkWalletClients(historyClients,key,true);}
+  finally{walletBulkLoading=false; btn.disabled=false; btn.textContent='Vérifier Google Wallet';}
+}
+async function refreshIndividualWallet(cid,force=true){
+  if(walletRequests.has(cid)) return;
+  const key=await requireAdminAccess();
+  if(!key||!cid) return;
+  await checkWalletBatch([cid],key,force);
+}
+function renderClientList(host,items,mask=false){
+  if(!host) return;
+  host.innerHTML='';
+  if(!items.length){host.textContent=mask?'Aucun résultat.':'Aucune carte créée pour le moment.';return;}
+  items.forEach(it=>host.appendChild(renderLoyaltyCard(it,mask)));
+  refreshWalletDisplays();
+}
+function renderResults(items){
+  searchClients=items||[];
+  renderClientList($('results'),searchClients,true);
+}
+function renderHistory(items){
+  historyClients=items||[];
+  renderClientList($('historyList'),historyClients);
+  refreshWalletDisplays();
+}
+async function loadHistory(){
+  if(historyLoading||walletBulkLoading) return;
+  const key=await requireAdminAccess();
+  if(!key) return;
+  setMainStatus('Chargement des cartes…');
+  historyLoading=true;
+  $('btnHistory').disabled=true;
+  $('btnWalletRefresh').disabled=true;
+  try{
+    const all=new Map();
+    const pageSize=50;
+    if(API_BASE){
+      for(let offset=0;;offset+=pageSize){
+        const r=await api('/admin/loyalty/history?limit='+pageSize+'&offset='+offset,{method:'GET',headers:{'x-admin-key':key}});
+        const page=r.items||r.history||[];
+        if(!Array.isArray(page)) throw Error('Réponse historique invalide');
+        page.forEach(it=>all.set(cardId(it),it));
+        if(page.length<pageSize) break;
+      }
+    }
+    historyLoaded=true;
+    historyComplete=true;
+    renderHistory([...all.values()]);
+    setApiState(true,'Historique OK');
+    setMainStatus(historyClients.length+' carte(s) affichée(s).');
+    if(API_BASE) await checkWalletClients(historyClients,key);
+  }catch(e){
+    setApiState(false,'Erreur');
+    showError('Erreur historique : '+e.message);
+  }finally{
+    historyLoading=false;
+    $('btnHistory').disabled=false;
+    $('btnWalletRefresh').disabled=!historyClients.length;
+  }
+}
+function updateClientAfterPoints(cid,points,goal=8){
+  // La réponse serveur est immédiatement reflétée dans les deux listes.
+  for(const list of [historyClients,searchClients]){
+    for(const it of list){
+      if(cardId(it)===cid){
+        it.points=Number(points); it.goal=Number(goal)||8;
+        it.completed_at=Number(points)>=it.goal?new Date().toISOString():null;
+        if(Number(points)===0&&it.reward_choice?.status==='selected') it.reward_choice=null;
+      }
+    }
+  }
+  if(historyLoaded) renderHistory(historyClients);
+  if(searchClients.length) renderResults(searchClients);
+  const w=walletInfo.get(cid);
+  if(w?.linked){walletInfo.set(cid,{...w,sync:'pending'});refreshWalletDisplays();}
+}
+
+function showClientDetails(it){
+  const cid=cardId(it)||currentClient.id||'';
+  const g=getGameInfo(it), fd=getFreeDeliveryInfo(it), wheel=getWheelInfo(it);
+  const stampAt=g.reward_stamp_claimed_at||(it.rewards&&it.rewards.GAME_25);
+  const deliveryClaimAt=g.free_delivery_claimed_at||(it.rewards&&it.rewards.GAME_35);
+  const complete=isCompleteCard(it.points);
+  const body=`<div class="loyalty-detail">
+    <div class="loyalty-detail-identity">
+      <div class="loyalty-card-head"><div class="loyalty-identity"><strong>${escapeHtml(clientName(it))}</strong><div class="result-meta mono">${escapeHtml(displayPhone(rawPhoneForClient(it),it.phone_last4))}</div></div><div class="loyalty-points"><strong>${escapeHtml(it.points==null?'—':Number(it.points)+'/8')}</strong><span>Points fidélité</span></div></div>
+      ${stampProgress(it)}
+      ${detailRow('Créée le',formatDateTimeSeconds(it.created_at))}
+      ${detailRow('Dernière mise à jour',formatDateTimeSeconds(it.updated_at))}
+      ${it.reward_choice?.status==='selected'?detailRow('Récompense choisie',it.reward_choice.reward_label||'—'):''}
+    </div>
+    <section class="loyalty-wallet-detail" data-wallet-detail="${escapeHtml(cid)}">${walletDetailMarkup(cid)}</section>
+    ${detailGroup('🎮 Hib’air Drink',detailRow('A joué',g.has_played?'Oui':'Non')+detailRow('Pseudo jeu',g.public_name||'—')+detailRow('Meilleur score',g.best_score??'—')+detailRow('Dernier score',g.last_score??'—')+detailRow('Dernière partie',formatDateTimeSeconds(g.last_played_at))+detailRow('+1 tampon jeu',stampAt?'Oui · '+formatDateTime(stampAt):'Non')+detailRow('Livraison offerte gagnée',deliveryClaimAt?'Oui · '+formatDateTime(deliveryClaimAt):'Non'))}
+    ${detailGroup('🎡 Roue de la chance',detailRow('A tourné / récupéré',wheel.has_claim?'Oui':'Non')+detailRow('Gain obtenu',wheelRewardNiceLabel(wheel))+detailRow('Date du gain',formatDateTimeSeconds(wheel.claimed_at))+detailRow('ID gain roue',wheel.reward_id||'—'))}
+    ${detailGroup('🚚 Livraison offerte',detailRow('Statut',fd.active?'Active':fd.expires_at?'Expirée':'Non')+detailRow('Activée le',formatDateTime(fd.starts_at||fd.created_at))+detailRow('Expire le',formatDateTimeSeconds(fd.expires_at))+detailRow('Temps restant',fd.active?msLeftLabel(fd.expires_at):'—'))}
+    ${detailGroup('⭐ Avis Google',renderGoogleReviewDetails(it))}
+    ${detailGroup('Identifiant et récupération',`<div class="mono wallet-note">${escapeHtml(cid)}</div>`)}
+  </div>`;
+  const actions=[
+    complete?{label:'Remettre à 0',className:'danger',onClick:()=>confirmResetClient({...it,client_id:cid})}:{label:'Sélectionner',onClick:()=>{setClient(cid,{name:it.name,phone:rawPhoneForClient(it),points:it.points});setMainStatus('Client sélectionné depuis les détails.');}},
+    {label:'Vérifier auprès de Google',secondary:true,close:false,onClick:()=>refreshIndividualWallet(cid,true)},
+    {label:'Avis Google',secondary:true,onClick:()=>showGoogleReviewClientPanel({...it,client_id:cid})},
+    {label:'QR code',secondary:true,onClick:()=>showRecoveryQr(cid,it)},
+    {label:'Copier lien carte',secondary:true,close:false,onClick:()=>copyText(RESTORE_PREFIX+encodeURIComponent(cid),'Lien carte copié.')},
+    {label:'Fermer',secondary:true}
+  ];
+  showSmart({title:'Fiche client',sub:clientName(it),body,actions});
+  const lastChecked=Date.parse(walletInfo.get(cid)?.checked_at||'');
+  if(!walletRequests.has(cid)&&API_BASE&&(!Number.isFinite(lastChecked)||Date.now()-lastChecked>5*60*1000)) void refreshIndividualWallet(cid,false);
 }
 
 function clientName(meta){ return (meta && (meta.name || meta.prenom || meta.firstname)) || "Client"; }
@@ -603,9 +819,9 @@ function setClient(id, meta={}){
   const cleanId = String(id || "").trim();
   currentClient = {
     id: cleanId,
-    name: meta.name || currentClient.name || "",
-    phone: meta.phone || currentClient.phone || "",
-    points: meta.points !== undefined ? meta.points : currentClient.points
+    name: meta.name || (cleanId===currentClient.id?currentClient.name:"") || "",
+    phone: meta.phone || (cleanId===currentClient.id?currentClient.phone:"") || "",
+    points: meta.points !== undefined ? meta.points : (cleanId===currentClient.id?currentClient.points:null)
   };
   const idEl = $("clientId"); if(idEl) idEl.value = cleanId;
   const title = $("currentClientTitle"); if(title) title.textContent = cleanId ? (currentClient.name || "Client sélectionné") : "Aucun client sélectionné";
@@ -757,37 +973,6 @@ function demoSearchByPhone(phone){
   return results;
 }
 
-function renderResults(items){
-  const host=$("results");
-  if(!items || !items.length){ host.innerHTML = "<div class='hint'>Aucun résultat.</div>"; return; }
-  host.innerHTML = "";
-  items.forEach((it, index)=>{
-    const cid = it.client_id || it.id || it.cid || "";
-    const card = document.createElement("article");
-    card.className = "result-card";
-    card.innerHTML = `
-      <div class="result-top">
-        <div>
-          <div class="result-name">${escapeHtml(it.name || "Client")}</div>
-          <div class="result-meta mono">${escapeHtml(maskPhone(it.phone || ""))}</div>
-        </div>
-        <div class="result-meta">${pointsLabel(it.points)}</div>
-      </div>
-      ${renderHibairMini(it)}
-      <div class="result-actions">
-        <button class="small" data-action="stamp">+1</button>
-        <button class="secondary small" data-action="qr">QR</button>
-        <button class="secondary small" data-action="select">Détails</button>
-        <button class="secondary small" data-action="copy">Copier</button>
-      </div>`;
-    card.querySelector('[data-action="stamp"]').addEventListener("click", ()=>confirmStampClient({...it, client_id:cid}));
-    card.querySelector('[data-action="qr"]').addEventListener("click", ()=>showRecoveryQr(cid, it));
-    card.querySelector('[data-action="select"]').addEventListener("click", ()=>showClientDetails({...it, client_id:cid}));
-    card.querySelector('[data-action="copy"]').addEventListener("click", ()=>copyText(cid, "ID copié."));
-    host.appendChild(card);
-  });
-}
-
 function confirmStampClient(client){
   const cid = client.client_id || client.id || currentClient.id || $("clientId").value;
   if(!cid) return showError("Aucun client sélectionné.");
@@ -833,6 +1018,7 @@ async function stampClient(cid, meta={}){
     const points = r.points ?? r.total_points ?? r.current_points ?? meta.points ?? null;
     setApiState(true, "Validé ✅");
     setClient(cid, {...meta, points});
+    updateClientAfterPoints(cid,points,r.goal||8);
     showPointResult(cid, meta, points, Number(points) >= 8);
   }catch(e){
     setApiState(false, "Erreur");
@@ -882,6 +1068,7 @@ async function resetClientPoints(cid, meta={}){
     const points = r.points ?? 0;
     setApiState(true, "Remise à 0 ✅");
     setClient(cid, {...meta, points});
+    updateClientAfterPoints(cid,points,r.goal||8);
     showPointResult(cid, {...meta, points}, points, false, "Carte remise à 0/8. Le client, le QR et les informations restent conservés.");
     try{ await loadHistory(); }catch(_){}
   }catch(e){
@@ -928,6 +1115,7 @@ async function search(){
     const items = await api("/admin/loyalty/search?phone="+encodeURIComponent(phone), {method:"GET", headers:{"x-admin-key":key}});
     const results = items.found && items.client ? [items.client] : (items.results || []);
     renderResults(results);
+    void checkWalletClients(results,key);
     setApiState(true, "OK");
     setMainStatus(results.length ? `${results.length} résultat(s).` : "Aucun résultat.");
   }catch(e){
@@ -936,63 +1124,7 @@ async function search(){
   }
 }
 
-function clearResults(){ $("results").innerHTML = ""; $("searchPhone").value = ""; setMainStatus("Recherche effacée."); }
-
-function renderHistory(items){
-  const host = $("historyList");
-  if(!host) return;
-  if(!items || !items.length){ host.innerHTML = "<div class='hint'>Aucune carte créée pour le moment.</div>"; return; }
-  host.innerHTML = "";
-  items.forEach(it=>{
-    const cid = it.client_id || it.id || "";
-    const card = document.createElement("article");
-    card.className = "result-card";
-    card.innerHTML = `
-      <div class="result-top">
-        <div>
-          <div class="result-name">${escapeHtml(it.name || "Client")}</div>
-          <div class="result-meta mono">${escapeHtml(displayPhone(it.phone || it.phone_digits || "", it.phone_last4))}</div>
-          <div class="result-meta">Créée le ${escapeHtml(formatDateTime(it.created_at))}</div>
-        </div>
-        <div class="result-meta">${pointsLabel(it.points)}<br>${it.completed_at ? "Complète" : ""}</div>
-      </div>
-      ${renderHibairMini(it)}
-      <div class="result-actions">
-        <button class="small ${isCompleteCard(it.points) ? 'danger' : ''}" data-action="${isCompleteCard(it.points) ? 'reset' : 'stamp'}">${isCompleteCard(it.points) ? 'Remettre à 0' : '+1 point'}</button>
-        <button class="secondary small" data-action="select">Détails</button>
-        <button class="secondary small" data-action="qr">QR</button>
-        <button class="secondary small" data-action="copy">Copier</button>
-      </div>`;
-    const mainAction = card.querySelector('[data-action="stamp"], [data-action="reset"]');
-    if(mainAction){
-      mainAction.addEventListener("click", ()=> isCompleteCard(it.points)
-        ? confirmResetClient({client_id:cid, name:it.name, phone:it.phone || it.phone_digits, phone_last4:it.phone_last4, points:it.points})
-        : confirmStampClient({client_id:cid, name:it.name, phone:it.phone || it.phone_digits, phone_last4:it.phone_last4, points:it.points})
-      );
-    }
-    card.querySelector('[data-action="select"]').addEventListener("click", ()=>showClientDetails({...it, client_id:cid}));
-    card.querySelector('[data-action="qr"]').addEventListener("click", ()=>showRecoveryQr(cid, {name:it.name, phone:it.phone || it.phone_digits, points:it.points}));
-    card.querySelector('[data-action="copy"]').addEventListener("click", ()=>copyText(cid, "ID copié."));
-    host.appendChild(card);
-  });
-}
-
-async function loadHistory(){
-  const key = await requireAdminAccess();
-  if(!key) return;
-  setMainStatus("Chargement de l’historique…");
-  if(!API_BASE){ renderHistory([]); setApiState(true, "Démo locale"); return; }
-  try{
-    const r = await api("/admin/loyalty/history?limit=100", {method:"GET", headers:{"x-admin-key":key}});
-    const items = r.items || r.history || [];
-    renderHistory(items);
-    setApiState(true, "Historique OK");
-    setMainStatus(items.length ? `${items.length} carte(s) affichée(s).` : "Aucune carte trouvée.");
-  }catch(e){
-    setApiState(false, "Erreur");
-    showError("Erreur historique : " + e.message);
-  }
-}
+function clearResults(){ searchClients=[]; $("results").innerHTML = ""; $("searchPhone").value = ""; setMainStatus("Recherche effacée."); }
 
 function qrRender(payload){
   const host = $("qrSvg"); if(!host) return;
@@ -1037,6 +1169,9 @@ $("btnStamp").addEventListener("click", stamp);
 $("btnSearch").addEventListener("click", search);
 $("btnClear").addEventListener("click", clearResults);
 if($("btnHistory")) $("btnHistory").addEventListener("click", loadHistory);
+$("btnWalletRefresh").addEventListener("click",refreshAllWallet);
+$("walletFilter").addEventListener("change",applyHistoryFilter);
+renderWalletStats();
 if($("btnGoogleReviews")) $("btnGoogleReviews").addEventListener("click", loadGoogleReviews);
 $("btnCloseQr").addEventListener("click", ()=>closeModal(qrModal));
 $("btnCopy").addEventListener("click", ()=>copyText(($("clientId").value||"").trim(), "ID copié."));

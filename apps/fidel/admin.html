@@ -32,6 +32,62 @@
 
     .google-review-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.google-stat{border:1px solid rgba(93,183,238,.20);background:rgba(15,23,42,.72);border-radius:16px;padding:10px}.google-stat span{display:block;color:var(--soft);font-size:11px;font-weight:900}.google-stat b{display:block;margin-top:3px;font-size:18px;color:var(--text)}.google-review-card{border:1px solid var(--border);background:rgba(15,23,42,.72);border-radius:17px;padding:11px;display:grid;gap:9px}.google-review-note{border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.04);border-radius:14px;padding:9px;color:var(--muted);font-size:12px;font-weight:800;line-height:1.4}.google-status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:1000;border:1px solid rgba(255,255,255,.12);background:rgba(15,23,42,.85);color:var(--muted)}.google-status.ok{border-color:rgba(22,163,74,.42);background:rgba(22,163,74,.14);color:var(--green2)}.google-status.warn{border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.13);color:#fde68a}.google-status.bad{border-color:rgba(220,38,38,.38);background:rgba(220,38,38,.15);color:var(--red2)}
     @media(max-width:640px){body{padding:10px}.top{padding:11px;border-radius:18px}.brand .module-desc{display:none}.module-logo{width:58px;height:58px;border-radius:17px}.company-name{font-size:10px}.pill{display:none}.row,.row3,.result-actions,.modal-actions.two,.modal-actions.three,.qr-actions,.google-review-stats{grid-template-columns:1fr}details.menu summary{font-size:0}details.menu summary::after{content:'Menu';font-size:13px}.menu-panel{top:62px;left:10px;right:10px;width:auto}.card-body{padding:12px}.modal{padding:10px}}
+    /* Fiches fidélité ADN66 : grille adaptative, identité, progression, Wallet. */
+    .wrap{width:min(1120px,100%)}
+    #historyList{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+    .loyalty-client-card{padding:16px;gap:12px;border-radius:20px;min-width:0;background:#111b2b;border-color:#304058}
+    .loyalty-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0}
+    .loyalty-identity{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+    .loyalty-identity .result-name{font-size:19px;line-height:1.2;color:var(--text)}
+    .loyalty-points{display:grid;justify-items:end;gap:2px;flex-shrink:0;text-align:right}
+    .loyalty-points strong{font-size:28px;line-height:1;color:var(--blue);font-weight:1000;font-variant-numeric:tabular-nums}
+    .loyalty-points span{color:var(--soft);font-size:11px;font-weight:700}
+    .stamp-progress{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;max-width:480px}
+    .stamp-dot{aspect-ratio:1;border-radius:50%;background:#243349;color:#9badc1;border:1px solid #354760;display:grid;place-items:center;font-size:15px;font-weight:1000;line-height:1}
+    .stamp-dot.filled{background:var(--blue);border-color:var(--blue);color:#11283a}
+    .stamp-caption{margin-top:-6px}
+    .loyalty-wallet-line,.loyalty-wallet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #2d3f55;border-bottom:1px solid #2d3f55;font-size:13px;font-weight:900}
+    .wallet-pill{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #46556a;border-radius:99px;color:#cbd5e1;background:#243145;padding:5px 9px;font-size:11px;font-weight:900;white-space:nowrap;line-height:1.15}
+    .wallet-pill::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+    .wallet-pill.added{color:#86efac;background:#143a2f;border-color:#27684c}.wallet-pill.not_added{color:#cbd5e1;background:#243145}
+    .wallet-pill.pending,.wallet-pill.checking{color:#fde68a;background:#3a3123;border-color:#605234}.wallet-pill.unavailable{color:#fecaca;background:#422b35;border-color:#70404d}
+    .loyalty-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .loyalty-mini{background:#1b293c;border:1px solid #2b3c53;border-radius:12px;padding:10px;display:grid;gap:5px;min-width:0}
+    .loyalty-mini span{font-size:11px;color:#a6b8cd;font-weight:700;line-height:1.3}
+    .loyalty-mini b{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+    .positive{color:var(--green2)!important}.uncertain{color:#fde68a!important}
+    .loyalty-reward{font-size:12px;padding:9px;border-radius:10px;background:#1a3142;color:#dbedfa;overflow-wrap:anywhere}
+    .loyalty-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    .loyalty-actions button{min-width:0;min-height:42px;box-shadow:none;padding:9px 5px}
+    .loyalty-main{grid-column:1/-1;color:#102637;font-size:14px}
+    .loyalty-main.danger{color:var(--red2)}
+    #walletStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+    .wallet-kpi,.wallet-adoption{background:#101b2c;border:1px solid #304058;padding:12px;border-radius:15px;min-width:0}
+    .wallet-kpi{display:grid;gap:7px;align-content:space-between}
+    .wallet-kpi span,.wallet-adoption span{font-size:12px;color:var(--muted);font-weight:800;line-height:1.25}
+    .wallet-kpi b{font-size:26px;font-variant-numeric:tabular-nums;line-height:1}
+    .wallet-adoption{grid-column:1/-1;display:grid;gap:7px}
+    .wallet-adoption>div:first-child{display:flex;justify-content:space-between;gap:8px}
+    .wallet-adoption b{color:var(--blue);font-size:16px}
+    .wallet-adoption small{color:var(--soft);font-size:11px}
+    .wallet-bar{height:8px;background:#28384e;border-radius:10px;overflow:hidden}.wallet-bar i{display:block;height:100%;background:var(--blue);border-radius:10px;transition:width .2s}
+    .wallet-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end}
+    .wallet-toolbar select{width:100%;background:var(--input);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:11px;font:inherit;font-size:13px;min-height:42px}
+    .wallet-toolbar button{min-height:42px}
+    button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+    .loyalty-detail{display:grid;gap:10px}
+    .loyalty-detail-identity,.loyalty-wallet-detail,.loyalty-detail-group{border:1px solid #304058;background:#111b2b;border-radius:14px;padding:12px;min-width:0}
+    .loyalty-detail-identity{display:grid;gap:8px}
+    .loyalty-wallet-head{padding:0 0 10px;border-top:0;font-size:15px}
+    .loyalty-wallet-detail .hibair-detail-row,.loyalty-detail-content .hibair-detail-row,.loyalty-detail-identity .hibair-detail-row{font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+    .loyalty-detail-group{padding:0}.loyalty-detail-group summary{padding:12px;cursor:pointer;font-size:13px;color:var(--text);font-weight:900}
+    .loyalty-detail-content{padding:0 12px 12px}.wallet-note{overflow-wrap:anywhere;margin-top:8px}
+    .modal-actions:has(>button:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+    .modal-actions:has(>button:nth-child(4)) button{min-width:0;padding:10px 6px}
+    #walletEmpty[hidden],.loyalty-client-card[hidden]{display:none!important}
+    @media(max-width:720px){#historyList{grid-template-columns:1fr}#walletStats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:440px){.loyalty-client-card{padding:12px;gap:10px}.stamp-progress{gap:5px}.stamp-dot{font-size:13px}.wallet-toolbar{grid-template-columns:1fr}.loyalty-mini{padding:9px}.loyalty-points strong{font-size:25px}.loyalty-identity .result-name{font-size:17px}.loyalty-actions button{font-size:11px}.loyalty-actions .loyalty-main{font-size:13px} }
   </style>
 </head>
 <body>
@@ -109,10 +165,19 @@
     </section>
 
     <section class="card">
-      <div class="card-h"><h1>Historique des cartes créées</h1><button class="secondary small" id="btnHistory" type="button">Actualiser</button></div>
+      <div class="card-h"><h1>Clients fidélité</h1><button class="secondary small" id="btnHistory" type="button">Actualiser</button></div>
       <div class="card-body">
-        <div class="hint">Affiche les clients qui ont créé une carte de fidélité : nom, téléphone, date, heure et points. Le bouton +1 ajoute un point directement.</div>
+        <div id="walletStats" aria-live="polite"></div>
+        <div class="wallet-toolbar">
+          <div><label for="walletFilter">Filtrer les clients</label><select id="walletFilter">
+            <option value="all">Toutes les cartes</option><option value="added">Google Wallet : ajoutée</option>
+            <option value="not_added">Google Wallet : non ajoutée</option><option value="unknown">Statut non confirmé / erreur</option>
+          </select></div>
+          <button id="btnWalletRefresh" class="secondary small" type="button" disabled>Vérifier Google Wallet</button>
+        </div>
+        <div id="walletFilterCount" class="hint" aria-live="polite"></div>
         <div id="historyList" class="results"></div>
+        <div id="walletEmpty" class="hint" hidden>Aucune fiche pour ce filtre.</div>
       </div>
     </section>
 
@@ -166,6 +231,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://unpkg.com/@zxing/browser@latest/umd/index.min.js"></script>
-  <script src="./admin.js?v=20260705-google-review-after"></script>
+  <script src="./admin.js?v=20261230-wallet-fiches-v1"></script>
 </body>
 </html>
