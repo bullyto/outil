@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-31T19:32:10.948Z",
+  "updatedAt": "2026-12-31T21:53:09.600Z",
   "items": [
     {
       "id": "cacahuette",
@@ -33,7 +33,7 @@
     },
     {
       "id": "poliakov",
-      "qty": 10
+      "qty": 9
     },
     {
       "id": "absolut",
