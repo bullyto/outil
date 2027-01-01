@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2026-12-31T21:53:09.600Z",
+  "updatedAt": "2027-01-01T00:12:10.414Z",
   "items": [
     {
       "id": "cacahuette",
@@ -53,7 +53,7 @@
     },
     {
       "id": "william_peel",
-      "qty": 6
+      "qty": 5
     },
     {
       "id": "label_5",
