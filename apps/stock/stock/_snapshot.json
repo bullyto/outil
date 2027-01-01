@@ -1,7 +1,7 @@
 {
   "version": 1,
   "scope": "vehicule",
-  "updatedAt": "2027-01-01T00:12:10.414Z",
+  "updatedAt": "2027-01-01T15:28:09.592Z",
   "items": [
     {
       "id": "cacahuette",
@@ -93,7 +93,7 @@
     },
     {
       "id": "havana_3ans",
-      "qty": 5
+      "qty": 4
     },
     {
       "id": "get_27",
